@@ -1,0 +1,19 @@
+{
+  "name": "codex-gemini-forge",
+  "displayName": "Codex-Gemini Engineering Forge",
+  "description": "Distilled Codex/Astra high-agency engineering rules adapted for Gemini 4 Neon and Hydrogen, plus on-demand 3D graphics/physics rigor and long-horizon refactor skills. Zero overlap with quota-guard.",
+  "author": {
+    "name": "2wm4",
+    "url": "https://github.com/2wm4"
+  },
+  "homepage": "https://github.com/2wm4/codex-gemini-forge",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/2wm4/codex-gemini-forge.git"
+  },
+  "suggestedPrompts": [
+    "Audit this 3D shader or cloth simulation module for math, color-space, and stability invariants",
+    "Execute a multi-file refactor end-to-end with proportional verification and zero placeholders",
+    "Review my proposed architecture change and challenge weak assumptions with evidence"
+  ]
+}
