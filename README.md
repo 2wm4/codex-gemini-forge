@@ -1,36 +1,37 @@
 # Codex-Gemini Engineering Forge (`codex-gemini-forge`)
 
-基于 OpenAI 官方 *Using GPT-6.3*（5 段 Codex 系统提示词摘录）与 `openai/codex` `prompting-guide.md`（5 类 Astra 纠偏指南）提炼改造，专为 Google Antigravity 中的 **Gemini 4 Neon** 与 **Gemini 4 Hydrogen** 设计的独立纯提示词增强插件，聚焦软件工程与 3D 渲染/图形/物理/引擎开发。
+专为 **Google Antigravity** 中的 **Gemini 4 Neon** 与 **Gemini 4 Hydrogen** 打造的纯提示词工程增强插件。参考 OpenAI 官方 *Using GPT-6.3*（Codex 系统提示词摘录）与 `openai/codex` `prompting-guide.md` 提炼改写，并针对 Antigravity 底座与配额机制重新设计，聚焦通用软件工程与 3D 渲染/图形/物理/引擎开发。
 
-## 设计原则
+## 核心特性
 
-- **极简常驻 + 按需加载**：常驻 `rules/AGENTS.md` 保持高密度精炼；专项协议通过 `skills/` 渐进式披露，非 3D/长重构任务几乎零上下文开销。
-- **与 `quota-guard` 互补零冲突**：不重复批处理/省配额指令，也不引入任何 PreToolUse 硬拦截钩子。
-- **Codex × Antigravity 混合闭环**：
-  - 吸收 Codex 的强行动导向、反半成品/反占位符、独立判断反驳错误假设、遇阻改道、规则冲突自报出处、去 AI Slop；
-  - 保留 Antigravity 原生进度 UI（`update_focus`/`update_steps`），剔除每 60 秒文字播报；
-  - 采用 **L1 精准静检 + L2 数学/3D 不变量 + L3 按需浏览器视觉闭环** 的分级验证策略。
+- **极简常驻 + 按需加载**：常驻规则 `rules/AGENTS.md` 仅约 465 词；领域专项协议通过 `skills/` 渐进式披露，普通任务几乎零额外上下文开销。
+- **零侵入、兼容 `quota-guard`**：纯提示词层（Rules + Skills），不含强制拦截 Hook，可与 `quota-guard` 等现有插件无冲突共存。
+- **Codex × Antigravity 融合机制**：
+  - **强行动与完整交付**：可逆开发任务直接闭环完成并汇报假设，拒绝占位符、`TODO` 与“够用就好”的半成品。
+  - **独立判断与遇阻改道**：按代码与数学证据回应质疑，遇到方案阻塞主动在范围内换路推进且不降级正确性。
+  - **规则透明与去 AI Slop**：显式声明用户指令优先于 Skill 指南，剔除套话、过渡废话与冗余免责声明。
+  - **三级按需验证阶梯**：L1 精准静检/单测（拒绝无意义镜像测试）+ L2 数学与 3D 管线不变量核验 + L3 重大视觉改动按需唤起浏览器核查。
 
-## 插件组成
+## 插件结构
 
-- `rules/AGENTS.md`：常驻极简工程内核（全任务生效，自适配 Neon 深度编排与 Hydrogen 高速执行）。
-- `skills/3d-graphics-rigor/SKILL.md`：按需加载的 3D 渲染、Shader、布料物理、光学 BRDF 与 UE5 算法严谨协议。
-- `skills/deep-refactor-horizon/SKILL.md`：按需加载的多文件重构、长程任务防漂移与子代理并行纪律协议。
+- `rules/AGENTS.md`：常驻极简工程内核，自动适配 Gemini 4 Neon（深度架构与长程编排）与 Gemini 4 Hydrogen（高速精准执行）。
+- `skills/3d-graphics-rigor/SKILL.md`：按需触发的 3D 渲染、Three.js/WebGL/WebGPU、GLSL/WGSL Shader、布料物理、程序化光学与 UE5 引擎算法严谨协议。
+- `skills/deep-refactor-horizon/SKILL.md`：按需触发的多文件重构、长程防漂移与子代理并行纪律协议。
 
 ---
 
-## 给别人安装与更新（无需重启 Antigravity）
+## 安装与更新（无需重启 Antigravity）
 
-直接复制下方对应系统的命令执行即可。Antigravity 会自动发现并热加载，下一轮对话直接生效。
+安装完成后 Antigravity 会自动发现并热加载，下一轮对话直接生效。
 
-### 方式一：Git 安装（推荐，方便后续一键更新）
+### 方式一：Git 安装（推荐，支持一键更新）
 
 **Windows (PowerShell)**
 ```powershell
 # 首次安装
 git clone https://github.com/2wm4/codex-gemini-forge.git "$env:USERPROFILE\.gemini\config\plugins\codex-gemini-forge"
 
-# 后续一键拉取更新
+# 后续拉取更新
 git -C "$env:USERPROFILE\.gemini\config\plugins\codex-gemini-forge" pull
 ```
 
@@ -39,31 +40,17 @@ git -C "$env:USERPROFILE\.gemini\config\plugins\codex-gemini-forge" pull
 # 首次安装
 git clone https://github.com/2wm4/codex-gemini-forge.git ~/.gemini/config/plugins/codex-gemini-forge
 
-# 后续一键拉取更新
+# 后续拉取更新
 git -C ~/.gemini/config/plugins/codex-gemini-forge pull
 ```
 
-### 方式二：无 Git 离线拷贝
+### 方式二：离线压缩包安装
 
-直接下载仓库 ZIP 压缩包并解压，将整个 `codex-gemini-forge` 文件夹（保证里面直接包含 `plugin.json`）放到：
+点击仓库页面的 **Code → Download ZIP** 下载并解压，将 `codex-gemini-forge` 文件夹（确保目录内直接包含 `plugin.json`）放入对应路径：
 - **Windows**：`%USERPROFILE%\.gemini\config\plugins\codex-gemini-forge`
 - **macOS / Linux**：`~/.gemini/config/plugins/codex-gemini-forge`
 
-### 开关与卸载
+## 启停与卸载
 
-- **临时开关**：在 Antigravity 的 **Customizations** 页面找到 `Codex-Gemini Engineering Forge` 一键启停，实时生效。
+- **临时开关**：打开 Antigravity 的 **Customizations** 页面，找到 **Codex-Gemini Engineering Forge** 一键启用或停用，实时生效。
 - **卸载**：在 Customizations 页面卸载，或直接删除上述 `codex-gemini-forge` 目录。
-
----
-
-## 维护者发布与同步（你的工作流）
-
-1. 远程仓库已关联为 `https://github.com/2wm4/codex-gemini-forge.git`。
-2. 后续你在本机直接修改规则或技能并在 Antigravity 中实测满意后，只需执行：
-   ```powershell
-   cd "$env:USERPROFILE\.gemini\config\plugins\codex-gemini-forge"
-   git add -A
-   git commit -m "你的改动说明"
-   git push
-   ```
-3. 别人执行一次 `git pull` 即可热同步最新规则。
