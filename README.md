@@ -13,12 +13,16 @@
   - **三级按需验证阶梯**：L1 精准静检/单测（拒绝无意义镜像测试）+ L2 数学与 3D 管线不变量核验 + L3 重大视觉改动按需唤起浏览器核查。
   - **Helium 友好并行委派**：单文件与强耦合改动保持本地执行；独立跨模块检索与互不冲突的切片实现，明确鼓励委派给高速 Helium 级子代理并行提速。
 
-## 插件结构
+## 插件结构（v1.5.0 — 7 个正交核心 Skill）
 
-- `rules/AGENTS.md`：常驻极简工程内核，自动适配深度规划层（Neon / Carbon）、高速执行层（Helium / Hydrogen）与 Orchestrator 协作模式。
-- `skills/3d-graphics-rigor/SKILL.md`：按需触发的 3D 渲染代码、Three.js/WebGL/WebGPU、GLSL/WGSL Shader、布料物理、程序化光学与 UE5 引擎算法严谨协议。
-- `skills/aaa-3d-art-lookdev/SKILL.md`：按需触发的 3A 级 3D 建模、拓扑布线、正交蓝图叠图 IoU、斑马纹 Class-A 曲率、UV/PBR 烘焙、多流派建模（SubD 笼/Geometry Nodes/2D 纸样布料）与跨引擎 OCIO/UE5 验收协议（适配 Blender 5.1+ 官方 MCP，内置快慢分级通道与缺参考自主补齐策略）。
-- `skills/deep-refactor-horizon/SKILL.md`：按需触发的多文件重构、Orchestrator 交接规范、长程防漂移与 Helium 并行切片纪律协议。
+- `rules/AGENTS.md`：常驻极简工程内核（~1.9 KB），内置防死循环硬熔断、反指标造假、PowerShell 5.1 安全语法与 Neon↔Helium 协作纪律。
+- `skills/3d-graphics-rigor/SKILL.md`：实时 3D 渲染代码、Three.js/WebGL/WebGPU、GLSL/WGSL Shader、布料物理、程序化光学与 UE5 引擎算法严谨协议。
+- `skills/aaa-3d-art-lookdev/SKILL.md`（v1.4）：AAA 3D 资产建模、拓扑、语义 UV、2K PBR 烘焙、骨骼绑定/动作/重定向与跨引擎（Blender 5.1+ MCP / DAZ / UE5）验收协议。
+- `skills/scientific-multiphysics/SKILL.md`：覆盖全尺度现实世界与人类前沿科学知识（力学/流体/断裂/电磁/热统/量子/相对论/化学材料/生命与复杂系统）的第一性原理仿真与 V&V 验证协议。
+- `skills/algo-architecture-lab/SKILL.md`：AI 自主算法与 ML 架构创新、计算几何/图算法优化、可控基准与消融实验、以及 C++/SIMD/GPU Compute 高性能剖析协议。
+- `skills/fullstack-software-forge/SKILL.md`：Web 全栈与桌面客户端（Qt/Electron/Tauri/WinUI/IPC）架构、数据库迁移安全、API 契约、安全防护与测试金字塔协议。
+- `skills/game-dev-forge/SKILL.md`：游戏核心框架（ECS/GAS/状态机/存档）、世界观与剧情任务图防软锁设计、玩法系统与数值平衡无头仿真协议。
+- `skills/deep-refactor-horizon/SKILL.md`：多文件重构、架构迁移、Orchestrator 交接规范与 Helium 并行子代理切片纪律协议。
 
 ---
 

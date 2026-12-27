@@ -1,7 +1,8 @@
 {
   "name": "codex-gemini-forge",
   "displayName": "Codex-Gemini Engineering Forge",
-  "description": "Distilled Codex/Astra high-agency engineering rules adapted for Gemini Neon/Carbon, Helium/Hydrogen, and Antigravity Orchestrator, plus on-demand AAA 3D art/lookdev (Blender 5.1+ MCP + UE5), 3D graphics/physics rigor, and long-horizon refactor skills. Zero overlap with quota-guard.",
+  "version": "1.5.0",
+  "description": "High-agency engineering core for Gemini Neon/Carbon & Helium/Hydrogen: 7 orthogonal skills covering AAA 3D art/lookdev, 3D graphics/shaders, universal scientific multi-physics simulation, AI algorithm/ML architecture & HPC lab, full-stack/desktop software, game development, and long-horizon refactors.",
   "author": {
     "name": "2wm4",
     "url": "https://github.com/2wm4"
@@ -12,8 +13,8 @@
     "url": "https://github.com/2wm4/codex-gemini-forge.git"
   },
   "suggestedPrompts": [
-    "Build or audit a 3D asset in Blender MCP with clean quad SubD topology, Zebra continuity, and UE5 PBR parity",
-    "Audit this 3D shader or cloth simulation module for math, color-space, and stability invariants",
-    "Execute a multi-file refactor end-to-end with proportional verification and zero placeholders"
+    "Formulate and verify a first-principles physical/chemical/biological simulation with analytical V&V checks",
+    "Diagnose this algorithm or ML architecture bottleneck and run a controlled baseline-vs-ablation benchmark",
+    "Build or audit a 3D asset, full-stack feature, or game system end-to-end with strict verification gates"
   ]
 }
