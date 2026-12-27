@@ -1,6 +1,6 @@
 ---
 name: aaa-3d-art-lookdev
-description: End-to-end AAA 3D asset modeling, topology, UV, PBR lookdev, lighting, and cross-engine (Blender 5.1+ MCP / 4.5+ Python + DAZ + UE 5.5) verification protocol for characters, props, garments, footwear, environments, and architecture. Load for 3D asset creation, retopology, baking, lookdev, or visual auditing; use 3d-graphics-rigor for shader/math/physics code.
+description: End-to-end AAA 3D asset modeling, topology, UV, PBR lookdev, lighting, and cross-engine (Blender 5.1+ MCP / 4.5+ Python + DAZ + UE5) verification protocol for characters, props, garments, footwear, environments, and architecture. Load for 3D asset creation, retopology, baking, lookdev, or visual auditing; use 3d-graphics-rigor for shader/math/physics code.
 ---
 
 # AAA 3D Art, Modeling & Lookdev Protocol
@@ -29,7 +29,7 @@ Never bundle sculpting, UV/baking, rigging, cloth fitting, and engine export int
 - **Stage 4 — Physical Material & Cycles OptiX PBR Baking**: Bake 16-bit Tangent Normal (verify OpenGL `+Y` vs. DirectX `-Y`), Curvature, AO, and Thickness from high-poly/SubD onto game-ready low-poly via Cycles OptiX (`>= 64 SPP`, denoised). Drive edge wear, stitching, piping, clearcoat, and sheen from 3D geodesic/curvature masks rather than flat 2D procedural noise.
 - **Stage 5 — Non-Destructive Rigging, Fitting & Physics**: Never inflate or warp an approved Stage-2 silhouette to hide collisions. Resolve fits via isolated, reversible Morph slots (zero `Basis` drift), clean multi-bone weight transfer (with JCM propagation where applicable), and physical cloth simulation.
 - **Stage 6 — Cross-Engine OCIO Parity & Real-Time Gate**:
-  - Share one JSON studio light rig and upright `6x4` Macbeth ColorChecker + `Left 18% Grey / Right Chrome` calibration stage across Blender Cycles and UE 5.5 (matching orientation, neutral exposure, unified ACEScg/AgX color discipline).
+  - Share one JSON studio light rig and upright `6x4` Macbeth ColorChecker + `Left 18% Grey / Right Chrome` calibration stage across Blender Cycles and UE5 (matching orientation, neutral exposure, unified ACEScg/AgX color discipline).
   - Separate **Offline Beauty MRQ** from **Real-Time 1080p TSR PIE Verification** (live FPS, `ProfileGPU`, translucency/raytracing parity, dynamic pose/cloth stress tests—never treat offline MRQ or static A-Pose as real-time sign-off).
 
 ## 2. Asset-Class Modeling Paradigm Router
