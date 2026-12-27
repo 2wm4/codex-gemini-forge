@@ -1,11 +1,11 @@
 # Codex-Gemini Engineering Forge (`codex-gemini-forge`)
 
-专为 **Google Antigravity** 打造的纯提示词工程增强插件，原生适配 **Gemini Neon / Carbon**（深度架构与规划）、**Gemini Helium / Hydrogen**（高速执行与并行子代理）以及 **Orchestrator** 双模型协作模式。参考 OpenAI 官方 *Using GPT-6.3*（Codex 系统提示词摘录）与 `openai/codex` `prompting-guide.md` 提炼改写，并针对 Antigravity 底座与配额机制重新设计，聚焦通用软件工程与 3D 渲染/图形/物理/引擎开发。
+专为 **Google Antigravity** 打造的纯提示词工程增强插件，原生适配 **Gemini Neon / Carbon**（深度架构与规划）、**Gemini Helium / Hydrogen**（高速执行与并行子代理）以及 **Orchestrator** 双模型协作模式。参考 OpenAI 官方 *Using GPT-6.3*（Codex 系统提示词摘录）与 `openai/codex` `prompting-guide.md` 提炼改写，并针对 Antigravity 底座与配额机制重新设计，覆盖通用软件工程、3D 渲染/图形/物理引擎开发以及 3A 级 3D 资产建模与 Lookdev（Blender 5.1+ MCP / DAZ / UE 5.5）。
 
 ## 核心特性
 
 - **极简常驻 + 按需加载**：常驻规则 `rules/AGENTS.md` 严控在 500 词以内；领域专项协议通过 `skills/` 渐进式披露，普通任务几乎零额外上下文开销。
-- **零侵入、兼容 `quota-guard`**：纯提示词层（Rules + Skills），不含强制拦截 Hook，可与 `quota-guard` 等现有插件无冲突共存。
+- **零侵入、生态软联动**：纯提示词层（Rules + Skills），不含强制拦截 Hook，与 `quota-guard` 无冲突共存；若同时安装了 `doc-sniffer-guard`，3D 资产缺参考或查新版 DCC/UE API 时会自动软联动其检索与探测能力，未安装时亦可独立运行。
 - **Codex × Antigravity 融合机制**：
   - **强行动与连续闭环**：可逆开发任务直接自证假设并连续推进完工，避免常规疑问打断执行与缓存命中；拒绝占位符、`TODO` 与“够用就好”的半成品。
   - **独立判断与 Orchestrator 分层交接**：按代码与数学证据回应质疑；单模型模式下遇阻主动在范围内换路，Orchestrator 执行层（Helium / Hydrogen）本地解决战术小错，遇连续校验失败或接口偏离计划时规范交还 Planner（Neon / Carbon）重规划。
@@ -16,7 +16,8 @@
 ## 插件结构
 
 - `rules/AGENTS.md`：常驻极简工程内核，自动适配深度规划层（Neon / Carbon）、高速执行层（Helium / Hydrogen）与 Orchestrator 协作模式。
-- `skills/3d-graphics-rigor/SKILL.md`：按需触发的 3D 渲染、Three.js/WebGL/WebGPU、GLSL/WGSL Shader、布料物理、程序化光学与 UE5 引擎算法严谨协议。
+- `skills/3d-graphics-rigor/SKILL.md`：按需触发的 3D 渲染代码、Three.js/WebGL/WebGPU、GLSL/WGSL Shader、布料物理、程序化光学与 UE5 引擎算法严谨协议。
+- `skills/aaa-3d-art-lookdev/SKILL.md`：按需触发的 3A 级 3D 建模、拓扑布线、正交蓝图叠图 IoU、斑马纹 Class-A 曲率、UV/PBR 烘焙、多流派建模（SubD 笼/Geometry Nodes/2D 纸样布料）与跨引擎 OCIO/UE 5.5 验收协议（适配 Blender 5.1+ 官方 MCP，内置快慢分级通道与缺参考自主补齐策略）。
 - `skills/deep-refactor-horizon/SKILL.md`：按需触发的多文件重构、Orchestrator 交接规范、长程防漂移与 Helium 并行切片纪律协议。
 
 ---

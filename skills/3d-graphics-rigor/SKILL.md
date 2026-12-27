@@ -1,6 +1,6 @@
 ---
 name: 3d-graphics-rigor
-description: Engineering rigor for 3D rendering, Three.js/WebGL/WebGPU, GLSL/WGSL shaders, procedural fabric optics, cloth/physics simulation, and UE5 engine algorithms. Load when implementing, debugging, or verifying 3D math, shaders, physics, geometry, or code-driven animations.
+description: Engineering rigor for 3D rendering code, Three.js/WebGL/WebGPU, GLSL/WGSL shaders, procedural fabric optics, cloth/physics simulation, and UE5 engine algorithms. Load when implementing, debugging, or verifying 3D math, shaders, physics, or code-driven animations; use aaa-3d-art-lookdev for Blender/UE5 asset modeling, topology, UV, baking, and lookdev.
 ---
 
 # 3D Graphics, Physics & Engine Rigor

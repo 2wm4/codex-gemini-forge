@@ -1,7 +1,7 @@
 {
   "name": "codex-gemini-forge",
   "displayName": "Codex-Gemini Engineering Forge",
-  "description": "Distilled Codex/Astra high-agency engineering rules adapted for Gemini Neon/Carbon, Helium/Hydrogen, and Antigravity Orchestrator, plus on-demand 3D graphics/physics rigor and long-horizon refactor skills. Zero overlap with quota-guard.",
+  "description": "Distilled Codex/Astra high-agency engineering rules adapted for Gemini Neon/Carbon, Helium/Hydrogen, and Antigravity Orchestrator, plus on-demand AAA 3D art/lookdev (Blender 5.1+ MCP + UE 5.5), 3D graphics/physics rigor, and long-horizon refactor skills. Zero overlap with quota-guard.",
   "author": {
     "name": "2wm4",
     "url": "https://github.com/2wm4"
@@ -12,8 +12,8 @@
     "url": "https://github.com/2wm4/codex-gemini-forge.git"
   },
   "suggestedPrompts": [
+    "Build or audit a 3D asset in Blender MCP with clean quad SubD topology, Zebra continuity, and UE 5.5 PBR parity",
     "Audit this 3D shader or cloth simulation module for math, color-space, and stability invariants",
-    "Execute a multi-file refactor end-to-end with proportional verification and zero placeholders",
-    "Review my proposed architecture change and challenge weak assumptions with evidence"
+    "Execute a multi-file refactor end-to-end with proportional verification and zero placeholders"
   ]
 }
