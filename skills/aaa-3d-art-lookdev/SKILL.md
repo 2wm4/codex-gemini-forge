@@ -1,33 +1,40 @@
 ---
 name: aaa-3d-art-lookdev
-description: End-to-end AAA 3D & 2D/NPR visual production protocol covering modeling, topology, UV/UDIM, PBR/fabric lookdev, lighting/camera/post, rigging/animation/cloth, 2D/anime art craft, and cross-engine (Blender 5.1+ MCP / DAZ / UE5) verification. Load for 3D/2D asset creation, retopology, baking, lighting, lookdev, rigging, animation, or visual auditing; use 3d-graphics-rigor for shader/math/physics code.
+description: Full-scale AAA 3D & 2D/NPR visual protocol: modeling, topology, UV/UDIM, 16-bit baking, lookdev, Groom/facial/cloth, rigging/animation, lighting/ACES 2.0/AgX, ArchViz/vehicles/nature/cosmos, UE 5.5-5.8 (Substrate/MegaLights+Legacy), Blender 5.x MCP, USD/MaterialX & 5-profile gates. Code -> 3d-graphics-rigor; APIs -> doc-sniffer.
 ---
 
-# AAA 3D & 2D Art, Modeling, Lookdev, Lighting & Motion Protocol (v1.5)
+# AAA 3D & 2D Visual Production Protocol (v2.2)
 
-## 0. Scope Gate & Reference Fallback
-- **Hero / Production Asset**: Run the full 7-stage pipeline and load matching on-demand reference packs below.
-- **Greybox / Targeted Fix / Existing-Scene Tweak**: Run only affected stage(s) and immediate topology/visual checks.
-- **2D Concept / Illustration / UI / Anime-NPR**: Load [2d-and-stylized-art.md](./references/2d-and-stylized-art.md) directly.
-- **Missing References (Never Stall)**: Use user assets/scene first -> else load `doc-sniffer` (`references/dcc-and-comfyui.md`) or `search_web`/`browser` for multi-view orthographic & material references -> if still unavailable, ask the user for orthographic views (`side`, `front/rear`, `top`, `3/4`). Never assume an unlisted image-generation tool exists.
+## 0. Archetype Profile Gate (Pick ONE)
+- `P0_Hero_SubD_Char`: Chars/Groom/cloth, creatures, vehicles/gems, food/props (Stages 0-6, quad/UV/parity).
+- `P1_Nanite_Env_Scan`: Arch/ArchViz, Trim/Decal, scans, terrain/oceans, planets (tris OK; delight/LWC/HLOD).
+- `P2_Foliage_Translucent_VFX`: Foliage, cards, glass, Niagara, clouds/nebulae/quantum (Nanite OFF translucent).
+- `P3_Stylized_Anime_NPR`: Anime 3D, painterly, GP3, 2D/UI/Live2D/Spine (ILM/VC/UV2/SDF or 2D value-first).
+- `P4_Greybox_Draft`: Blockouts/fixes (affected stage + P0). Refs: user -> `doc-sniffer`/`search_web` -> orthos.
 
-## 1. Non-Negotiable Red Lines
-1. **Live MCP vs. Standalone CLI Hygiene**: Never call `read_factory_settings()` in live MCP (unloads MCP). In live MCP multi-scene sessions, export standalone `.blend` via `bpy.data.libraries.write(path, {scene}, compress=True)` and restore the user's original active scene (cleaning up temp scenes). For standalone CLI builds that must preserve playable Cloth/physics caches, save via `bpy.ops.wm.save_as_mainfile(filepath=out, compress=True)` instead.
-2. **Physical Unit-Scale Law**: Use **`scale_length = 1.0` (`1 BU = 1 m`)** by default for all Blender Cloth, Force Field, Cycles radiometry, and new scenes—convert to UE5 cm on export (FBX `apply_unit_scale=True`, Alembic `global_scale=100.0`). Use `0.01` ONLY when a skeletal contract hard-locks cm BU (never run raw `BKE_cloth` in cm BU, and multiply Cycles watts `×10,000`).
-3. **Reference Material Parity Gate & Tiered Visual Inspection**: Never export or sign off on `quad/UV/IoU` numbers alone. During geometry/multi-view/motion iteration, pack views/frames into a single `2x2` contact sheet and inspect at `MediaResolution: "medium"` (`"low"` for smoke checks) + consolidate build/diagnostics into one script emitting a concise JSON summary. Reserve dedicated full-frame `MediaResolution: "high"` strictly for **two mandatory precision gates**: (a) **Stage 4 Reference Material Parity Gate** (side-by-side vs Stage 0 reference: highlight width/softness, shadow depth/sheen, fold tension, light wrap) and (b) **Stage 6 Final Hero & 2K Baked Map Sign-off**.
-4. **Anti-Context-Contamination Reset**: When switching asset families (e.g., hard-surface lacquer/metal -> soft fabric/skin/glass/2D-NPR), explicitly reset light source size, AgX contrast preset, `Coat Weight`, and roughness defaults—never inherit the previous asset's studio lookdev.
-5. **Cage/LP Split & UE5 Level Safety**: Keep `Cage_Editable` strictly separate from `LP_Baked_Export`. Before deleting any Actor in UE5 Python, assert `UnrealEditorSubsystem.get_editor_world().get_name() == expected_name` (guards silent `new_level() -> False` overwrite!).
-6. **Loop Circuit Breaker**: After `>= 4` consecutive same-region edits without resolving a geometric/lookdev/motion defect, STOP tweaking constants—switch paradigm or escalate.
+## 1. Universal P0 Red Lines
+1. **MCP/UE5**: No `read_factory_settings()` in live MCP; save live via `libraries.write(...,compress=True)` + restore (CLI Cloth: `wm.save_as_mainfile(compress=True)`). UE5: check `does_asset_exist()` & assert `get_editor_world().get_name()==expected_name` before deleting actors (blocks `new_level()->False` overwrite).
+2. **Unit-Scale**: Cloth/Cycles/USD in **`1.0 m`** (`scale_length=1.0`, `metersPerUnit=1.0`); UE5 cm on export (FBX `apply_unit_scale=True`, Abc `global_scale=100.0`). `0.01` ONLY for cm rigs (no raw `BKE_cloth`; Cycles `x10,000` W). `<1mm`/`>5km`: `0.1-500 BU` + LWC.
+3. **Color/16-bit/Reset**: Data maps = Linear (`TC_MASKS`+`SAMPLERTYPE_MASKS`); Hero Normal/Disp/SDF/AO = `16-bit`/EXR. Reset light size, ACES 2.0/AgX contrast, `Coat` & roughness on family switch.
+4. **L0/L1/L2 & Motion**: Iterate `2x2` (`medium`/`low`); `high` ONLY for **Stage 4 Parity** & **Stage 6 Sign-off**. CLI is L0/L1 (`final_signoff_allowed: false`)—NEVER replaces L2 QA. SHA-256 motion: duplicate frames = **FAIL**.
+5. **Split/3DGS/Breaker**: Split `Cage_Editable`/`LP_Baked_Export`. **3DGS** ONLY `>50m` backdrops or mesh extraction. `>=4` failed edits -> STOP & switch paradigm.
 
-## 2. 7-Stage Pipeline & On-Demand Reference Router
-| Stage | Gate Summary | Reference Pack (0-Token Until Loaded) |
-| :--- | :--- | :--- |
-| **0. Direction & Blueprint** | Real-world scale/lens lock, multi-view refs + JSON ratios, material decomposition, **Anti-Context Reset** | [modeling-and-lookdev.md](./references/modeling-and-lookdev.md) |
-| **1–2. Modeling & Topo** | Paradigm match (SubD / GeoNodes / 2D pattern cloth / compiler), micro-bevels (no razor CG edges), `3–8 mm` interlocking skirts, multi-view IoU `>= 0.90` & Zebra continuity, `>= 99%` hero quads / `0` ngons / `0` `>2`-nm / `<= 1%` `>=6`-poles | [modeling-and-lookdev.md](./references/modeling-and-lookdev.md) |
-| **3. UV, UDIM & Texel** | Pre-`join()` `"UVMap"`, uniform texel density, dilation padding (`>=16/32 px`), single-layer thin cloth (no `Solidify` UV flip), `0.0%` zero-area / `<= 0.1%` flip / `p95 <= 1.50` | [modeling-and-lookdev.md](./references/modeling-and-lookdev.md) |
-| **4. PBR Optics & Bake** | Anti-plastic dielectric bounds, domain BRDF (`fabric-and-material-optics.md` in `3d-graphics-rigor`), `16-bit` Normal (`GL/DX`) + denoised AO, **Reference Material Parity Gate** | [modeling-and-lookdev.md](./references/modeling-and-lookdev.md) |
-| **5. Rig, Motion & Cloth** | 3-loop deformation joints, `bmesh.verts.index_update()`, Cloth bake without `Subsurf`/`Solidify`, Alembic `0.00 mm` UE5 alignment, animation arcs/CoM/contact lock, SHA-256 anti-stuck-frame gate | [rigging-and-animation.md](./references/rigging-and-animation.md) |
-| **6. Light, Camera & Post** | Softbox size vs highlight width, physical focal length/DOF/composition, OCIO/AgX/ACES, restrained bloom/compositing, UE5 EV100 (`6.8–7.6`) & real-time VRAM/overdraw/TSR PIE QA | [lighting-camera-and-post.md](./references/lighting-camera-and-post.md) |
-| **2D / Stylized / NPR** | Value-first readability, 60-30-10 color, line-weight hierarchy, layer/DPI export, Anime SDF face normals, cel-ramp shadow tint, inverted-hull outlines, Kajiya-Kay hair | [2d-and-stylized-art.md](./references/2d-and-stylized-art.md) |
+## 2. Two-Tier Reference Router (0-Token Until Loaded)
 
-> **Blender 4.x–5.3+, 3ds Max, DAZ, ComfyUI & UE 5.5 API Pitfalls**: maintained in `doc-sniffer` (`references/dcc-and-comfyui.md` & `references/ue5-and-cpp-vs2022.md`)—load on demand to avoid duplication.
+### Tier A: Core Pipeline
+- [Model/UV/Bake](references/modeling-and-lookdev.md): SubD/sewing/GN, `UVMap`, thin cloth, 16-bit bake, Parity
+- [Groom/Facial](references/character-groom-and-facial.md): Groom 6-attr/Cards, 5-zone skin, 4-part eye, FACS, Mutable
+- [Rig/Cloth/Abc](references/rigging-and-animation.md): `SKEL_UE5_F`/heels, `index_update()`, Cloth/Abc `0.00 mm`, AnimNext
+- [Env/VFX/Scans](references/environment-vfx-and-scans.md): Trim/RVT/HLOD, UE 5.7-5.8 Nanite Foliage, Niagara, 3DGS
+- [Light/Color/QA](references/lighting-camera-and-post.md): Substrate<->`MSM_*`, MegaLights, EV100, ACES 2.0/AgX
+- [2D/Anime/NPR](references/2d-and-stylized-art.md): Anime (ILM/VC/UV2/SDF/Stencil), Painterly/GP3, 2D/UI/Spine
+- [5-Profile Gates](references/validation-gates-and-preflight.md): 5-profile matrix, L0/L1/L2 rules, CLI
+
+### Tier B: Specialty Catalogs (ONLY For That Subject)
+- [Food/ArchViz](references/catalogs/props-food-furniture-archviz.md): Food SSS/glaze, grain, ArchViz, meniscus
+- [Vehicles/Gems](references/catalogs/vehicles-machinery-jewelry.md): Class-A G2, flake, gaps, heat-tint, gem fire
+- [Creatures/Earth](references/catalogs/creatures-nature-earth.md): Dual fur, feathers, erosion/lava, oceans/clouds
+- [Cosmos/Quantum](references/catalogs/cosmos-quantum-primordial.md): LWC, planets/nebulae/BH, quantum/pre-cosmic
+
+> **CLI**: `python scripts/visual_asset_preflight.py --profile <P0..P4> --target <path>` (`--tier`, `--self-test`).
+> **Delegates**: Shaders/XPBD -> `3d-graphics-rigor`; Blender 4-5.3/Max/DAZ/UE 5.5-5.8 APIs -> `doc-sniffer`.

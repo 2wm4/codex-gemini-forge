@@ -1,40 +1,32 @@
 ---
 name: scientific-multiphysics
-description: Universal first-principles scientific modeling and real-world multi-physics simulation protocol spanning all human scientific knowledge—classical/continuum/fracture mechanics, CFD/ocean/atmospheric fluids, electromagnetism/optics, thermodynamics/statistical mechanics, quantum/relativistic physics, computational chemistry/materials, and biology/complex systems. Load for PDE/ODE/SDE modeling, physical/chemical/biological simulations, or scientific verification; use 3d-graphics-rigor for real-time shaders/WebGL/UE5 rendering.
+description: First-principles scientific modeling, multiphysics coupling, inverse/UQ, and quantitative V&V across physics, chemistry, materials, and biology. Load for PDE/ODE/SDE/quantum/MD/stochastic simulation, multiscale coupling, differentiable/hybrid physics (Warp/Newton, JAX/Diffrax, DOLFINx, OpenMM, Cantera), or scientific V&V; use 3d-graphics-rigor for shaders/UE5 and algo-architecture-lab for CUDA/SIMD.
 ---
 
-# Universal Scientific & Multi-Physics Simulation Protocol
+# Scientific & Multi-Physics Protocol
 
-Unlock full cross-disciplinary scientific rigor across physics, chemistry, biology, earth/planetary sciences, and applied mathematics. Never guess phenomenological fudge factors before establishing the governing physical laws.
+Enforce first-principles laws, asymptotic reduction, structure-preserving schemes, and quantitative V&V. Reject ad-hoc damping, silent clamping, or unverified surrogates.
 
-## 1. Scale, Regime & World-Knowledge Activation
-Before writing solver code, explicitly define the physical regime:
-1. **Characteristic Scales**: State length ($L$), time ($T$), mass/density ($\rho$), energy/temperature ($E, T_{\text{K}}$), or concentration scales.
-2. **Dimensionless Numbers**: Compute the governing groups relevant to the domain (e.g., Reynolds $Re$, Mach $Ma$, Knudsen $Kn$, Peclet $Pe$, Damköhler $Da$, Rayleigh $Ra$, Froude $Fr$, Weissenberg $Wi$, Rossby $Ro$, Deborah $De$, fine-structure/de Broglie wavelength vs spacing) to justify the valid regime (continuum vs molecular/kinetic, incompressible vs compressible, laminar vs turbulent, Newtonian vs viscoelastic/fracture, classical vs quantum/relativistic, deterministic ODE vs stochastic SDE/Master equation).
-3. **Literature Constants & Empirical Laws**: If relying on real-world material constants, equations of state, reaction rates, or SOTA discretization schemes, run 1 targeted `doc-sniffer` Fast Web Sniff (`search_web` or `sniff.js arxiv`) to pin authoritative values/units instead of guessing.
+## 1. Dual-Axis 0-Token Routing (Load ONLY Active Modules)
 
-## 2. First-Principles Mathematical Formulation
-State the complete mathematical model explicitly before implementation:
-- **Governing Equations**: PDEs / ODEs / SDEs / variational principles (Euler-Lagrange, Hamiltonian, free-energy minimization, Navier-Stokes/shallow-water/geostrophic, Maxwell, Schrödinger/Kohn-Sham, chemical mass-action/Arrhenius, Hodgkin-Huxley/reaction-diffusion, fracture phase-field/cohesive-zone/XPBD/MPM).
-- **Constitutive & Closure Relations**: Stress-strain, EOS, transport coefficients, turbulence/subgrid models, damage/fracture evolution criteria.
-- **Symmetries & Conservation Invariants**: Mass, linear/angular momentum, energy, electric charge, magnetic divergence ($\nabla \cdot \mathbf{B} = 0$), stoichiometry, probability normalization ($\int |\psi|^2 = 1$ or $\sum p_i = 1$), positivity/entropy production ($\Delta S \ge 0$).
-- **Boundary & Initial Conditions**: Well-posed Dirichlet/Neumann/Robin/periodic/absorbing/radiation BCs and physically consistent ICs.
-- **Nondimensionalization**: Scale variables to $O(1)$ internally to eliminate floating-point underflow/overflow across extreme scales (e.g., $10^{-34}$ to $10^{26}$).
+| Scope | Manual |
+| :--- | :--- |
+| CFD, shocks, GFD, multiphase, hyperelasticity, fracture, cloth, waves | [continuum-fluids-solids-waves.md](references/continuum-fluids-solids-waves.md) |
+| Maxwell/FDTD/FEEC/optics, MHD/PIC, stat-mech, TDSE/DFT/Lindblad, GR | [fields-plasma-quantum-relativity.md](references/fields-plasma-quantum-relativity.md) |
+| Classical/MLIP MD, sampling, stiff/plasma kinetics, PNP/DFN, EOS/CALPHAD | [chemistry-materials-electrochem.md](references/chemistry-materials-electrochem.md) |
+| Soft tissue/growth, RD/Turing, cardiac/neural EP, GRNs/tQSSA, SSA/SDE, ABM | [biology-stochastic-complex-systems.md](references/biology-stochastic-complex-systems.md) |
+| **Coupling, Multiscale & Inverse/UQ**: FSI, CHT, reacting/plasma, battery/cardiac, ML/MM, FE^2, adjoints, EnKF | [multiphysics-coupling-inverse-uq.md](references/multiphysics-coupling-inverse-uq.md) |
+| **Numerical Structure, V&V & 2026 SciML**: Scaling, isomorphisms, FEEC/symplectic/IMEX/L-stable, GCI, L1-L3 | [numerical-structure-vv-sciml.md](references/numerical-structure-vv-sciml.md) |
 
-## 3. Discretization & Numerical Stability
-Match the numerical integrator to the mathematical structure of the equations:
-- **Spatial Scheme**: FVM (conservation/shocks), FEM/IGA (elasticity/fracture/complex domains), MPM/SPH (large deformation/tearing/free surfaces), Spectral/DG (smooth high-order waves/turbulence), FDTD/Yee (electromagnetics), Lattice Boltzmann (mesoscopic fluids).
-- **Temporal Scheme**: Enforce CFL / acoustic / diffusive stability; use **symplectic/geometric integrators** (Verlet, Boris, Gauss-Legendre) for Hamiltonian/orbital/MD systems, **implicit/L-stable BDF or Rosenbrock** for stiff chemical/biological/diffusion systems, and **Gillespie SSA / tau-leaping** for low-copy stochastic kinetics.
-- **Constraint & Contact Integrity**: For coupled multi-physics (FSI, cloth tearing, thermo-mechanical, electro-chemical), define operator-splitting or monolithic coupling order and verify convergence per substep.
+Boundaries: `3d-graphics-rigor` (shaders/UE5); `algo-architecture-lab` (CUDA/SIMD); `doc-sniffer` (`scientific-sim-and-hpc.md`) for live APIs/CODATA.
 
-## 4. Mandatory Verification & Validation (V&V)
-Never declare a simulation "working" solely from a plausible-looking plot:
-1. **Dimensional Homogeneity**: Every term in every equation and code expression must share identical physical units.
-2. **Analytical & Exact Limit Tests**: Verify against known closed-form solutions (e.g., Poiseuille/Couette flow, harmonic oscillator/Kepler orbit, 1D heat/Burgers/advection, cantilever deflection, analytical first-order kinetics, dispersion relation).
-3. **Method of Manufactured Solutions (MMS) & Convergence Order**: When no exact solution exists, test grid/timestep refinement ($h, h/2, h/4$) and confirm expected convergence rate $O(h^p)$.
-4. **Conservation & Invariant Drift**: Assert bounded relative drift (`|ΔE/E0|`, `|Δm/m0|`, `max|∇·u|`, non-negativity of density/concentration/temperature) over long horizons, plus zero `NaN`/`Inf`.
-5. **Physical Reality Check**: Compare emergent observables (wave speed, drag coefficient, fracture toughness, equilibrium concentration, period) against real-world physical bounds.
+## 2. Four-Stage Execution Protocol
 
-## 5. Anti-Fake & Circuit Breaker
-- Reject arbitrary numerical clamping, hidden viscosity inflation, or fudge factors that mask broken equations or unstable discretizations.
-- If tuning numerical parameters fails `>= 4` consecutive edits without fixing blow-up or non-physical drift, STOP tuning: diagnose whether the flaw is in the governing model, boundary condition, nondimensionalization, or time/space discretization, and switch paradigm.
+1. **Scale & Asymptotics (Pre-Code)**: State scales, Buckingham-$\Pi$ ($Re,Ma,Kn,Ro,Wi,Da,Pe,\beta,N_{\text{copy}}$), stiffness $\kappa$, and finest length ($\eta,y^+,\lambda_D,\ell_0,\delta_{\text{front}}$). Apply dominant balance to choose continuum vs kinetic/stochastic and decoupled vs monolithic coupling.
+2. **Laws & Invariants**: Write equations, closures, BCs/ICs, and invariants ($\nabla\cdot\mathbf{B}=0,d\mathcal{F}/dt\le 0,\mathbf{E}\mathbf{n}=\text{const}$, CPTP, positivity). Scale to $O(1)$; default **`float64`** (`jax_enable_x64=True`). Reuse operator isomorphisms (Scharfetter-Gummel across PNP/Keller-Segel; FEEC across EM/CFD).
+3. **2026 Solver Ladder**: **L1 (Default)** Classical/Differentiable (`dolfinx 0.12`, Warp 1.x/Newton, MuJoCo Warp/MJX, JAX+Diffrax, OpenMM 8.6, Cantera 3.2). **L2 (Hybrid, Hard-Gated)** NiN, ANCHOR, Schwarz Neural-FEM, Conservative MLIPs ($\mathbf{F}=-\nabla E$+D3/Ewald) with classical residual/energy fallback. **L3 (Restricted)** PINNs ONLY for noisy inverse assimilation (**never** forward PDEs); FNO/CNO ONLY for $10^3+$ queries with live OOD residual alarms.
+4. **Tiered V&V ([vv_audit.py](scripts/vv_audit.py))**: **T1** (units, exact limit, zero NaN, bounds); **T2** (+ MMS $O(h^p)$ or 3-grid GCI, dissipation/matrix/CPTP); **T3** (+ GCI $\text{AR}\approx 1$, secular-drift slope, UQ/$\tau_{\text{int}}$).
+
+## 3. Circuit Breaker
+
+After `>= 4` failed fixes (blow-up, order loss, secular drift, coupling divergence), **STOP**: audit regime, scaling, LBB/de Rham/added-mass, `float32` floor, or stability class, and pivot.

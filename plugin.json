@@ -1,8 +1,8 @@
 {
   "name": "codex-gemini-forge",
   "displayName": "Codex-Gemini Engineering Forge",
-  "version": "1.6.1",
-  "description": "High-agency engineering core for Gemini Neon/Carbon & Helium/Hydrogen: 7 orthogonal skills covering AAA 3D & 2D/NPR visual production, 3D graphics/material optics, universal scientific multi-physics simulation, AI algorithm/ML architecture & HPC lab, full-stack/desktop software, game development, and long-horizon refactors.",
+  "version": "2.0.0",
+  "description": "High-agency engineering core for Gemini Neon/Carbon & Helium/Hydrogen: 7 orthogonal modular skills + 4 zero-dependency verification CLIs covering full-scale AAA 3D/2D/NPR visual production, 3D graphics/shaders, universal multi-physics simulation & V&V, AI/ML/RLVR architecture & HPC lab, polyglot full-stack/C++ FFI/desktop IPC & OWASP 2025 AppSec, game dev, and long-horizon refactors.",
   "author": {
     "name": "2wm4",
     "url": "https://github.com/2wm4"

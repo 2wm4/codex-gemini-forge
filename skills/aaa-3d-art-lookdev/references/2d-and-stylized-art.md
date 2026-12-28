@@ -1,38 +1,57 @@
-# 2D Visual Art, Illustration, UI Assets & Stylized/Anime 3D NPR Reference
+# 2D Visual Art, 3D Anime Cel NPR & Painterly Stylized Reference
 
-Load this pack when creating or auditing 2D art (concept art, illustration, key art, game UI/icons, sprites/pixel art, SVG/vector graphics, Live2D/Spine layered rigs) OR 3D stylized/anime non-photorealistic rendering (NPR / Cel-shading).
+Load for `P3_Stylized_Anime_NPR`: Japanese 3D anime/cel characters (55%), Western painterly/Arcane & Blender 5.x Grease Pencil 3.0 hybrids (25%), and 2D concept/UI/Live2D/Spine/pixel production (20%).
 
-## 1. Universal 2D Art & Visual Design Laws (Value -> Silhouette -> Color -> Detail)
-Never render details onto a weak composition. Build and verify in strict order:
-1. **Silhouette & Value Readability First (Grayscale Check)**:
-   - Convert work-in-progress to grayscale: the main subject MUST read unmistakably from its silhouette and **3-value grouping** (Light / Midtone / Shadow) at thumbnail size (`150 px` wide).
-   - Separate foreground, midground, and background by **atmospheric perspective** (contrast compresses and hues shift subtly toward sky/ambient color with distance).
-2. **Color Harmony & Temperature Contrast**:
-   - Follow **60-30-10** dominance (60% restful neutral/ambient, 30% supporting secondary, 10% focal accent)—avoid competing 100%-saturated rainbow clutter.
-   - Pair opposing light/shadow temperatures (**Warm Key -> Cool Shadow** or **Cool Key -> Warm Bounce**); NEVER shade by simply dragging brightness straight toward black/muddy gray! Shift shadow hue slightly toward cool blue/violet (or warm crimson/orange at skin SSS terminator).
-3. **Edge Control & Line-Weight Hierarchy**:
-   - Mix **Hard Edges** (focal points, cast shadows on contact, outer silhouettes), **Soft Edges** (turning cylindrical forms, distant atmosphere), and **Lost Edges** (shadow merging softly into shadow) to guide the viewer's eye.
-   - For lineart: heavier weight on outer contours, overlap intersections, and shadow undersides; lighter/broken lines on lit planes and interior fabric/hair details; tint lineart dark-harmonized (deep sepia/indigo/burgundy) rather than harsh `#000000` unless graphic-novel ink style demands pure black.
+---
 
-## 2. Production Hygiene by 2D Asset Type
-- **Game UI / Icons / Vector (SVG/PNG)**:
-  - Align strokes and bounds cleanly to pixel grid (avoid blurry half-pixel anti-aliasing); verify legibility at smallest target runtime size (`16×16` / `32×32` / `64×64` px) and high-DPI (`@2x`/`@3x`); enforce WCAG contrast (`>= 4.5:1` for text, `>= 3:1` for interactive controls) and safe margins for 9-slice scaling.
-- **2D Animation / Spine / Live2D Layered Art**:
-  - Separate non-destructive layers with clean overpainted joint overlap (upper arm, forearm, hand, front/back hair locks, eyelids, sclera, iris, mouth shapes) so bones/meshes deform without white seam gaps.
-- **Pixel Art**:
-  - Strict consistent pixel resolution (zero mixels / mixed pixel sizes); eliminate jagged line staircases ("jaggies"), avoid excessive dithering noise, use selective outline shading ("sel-out") and hue-shifted palettes.
-- **Export & Color Profile Discipline**:
-  - Screen/game/web deliverables: `sRGB` color profile, clean premultiplied vs straight alpha (zero white/black halo fringing on transparent edges!). Print deliverables: `300 DPI`, bleed margin (`3–5 mm`), `CMYK` gamut check.
+## 1. Japanese 3D Anime / Cel NPR Contract (55% — Genshin / HSR / GGST Standard)
+Commercial anime 3D breaks photoreal PBR systematically. Never slap a raw Toon BSDF on realistic normals—author the full channel-packed contract below:
 
-## 3. 3D Stylized & Anime / NPR Rendering Protocol (Blender / UE5 / Unity / Three.js)
-Real-world anime games (Genshin / Honkai / Guilty Gear) break standard PBR intentionally—follow proven NPR techniques instead of slapping a raw Toon BSDF on a realistic mesh:
-1. **Custom Face Normals / SDF Face Shadow Maps (Critical!)**:
-   - Raw 3D face geometry casts ugly polygon shadows across the nose bridge and cheeks under side lighting. Either transfer smooth spherical/ellipsoidal normals onto the face mesh (Blender `Data Transfer` modifier) or author a **2D Signed Distance Field (SDF) Face Shadow Threshold Map** driven by `dot(light_xy, face_forward_xy)` for crisp, clean anime cheek/nose shadows at every light angle.
-2. **Cel-Shading Ramp & Terminator Tint**:
-   - Evaluate `NdotL` through a 2–3 band stepped ramp (softened `0.02–0.06` at skin/cloth terminators), blending a **hue-shifted shadow tint** (warm peach/rose terminator on skin -> cool lavender/indigo core shadow) rather than multiplying by gray.
-3. **Clean Outlines (Inverted Hull / Screen-Space)**:
-   - Use Backface-Culled Inverted Hull extruded along **smoothed averaged normals** (stored in vertex color/tangent to stop split hard edges from detaching!), modulated by vertex-color thickness mask (`0.0` on nostrils/lips/inner eyelids, `0.5–1.0` on outer silhouette) and distance-clamped width so outlines don't bloat when zoomed out.
-4. **Stylized Hair & Eyes**:
-   - **Hair Angel-Ring**: Anisotropic Kajiya-Kay / tangent-shifted dual specular band following hair UV `V` flow, masked by a crisp stylized ribbon texture.
-   - **Eyes**: Slight recessed cornea/iris parallax or flat painted highlight layers decoupled from ugly cast shadows (`cast_shadow = False` on lashes/bangs over eyes or selective shadow mask) so anime eyes stay luminous.
-5. **Stylized Texture Craft**: Paint subtle top-to-bottom ambient-occlusion gradient, soft form lighting, and clean value grouping directly into albedo; keep specular/roughness simplified so geometry never fights the stylized silhouette.
+### 1.1 ILM / LightMap 4-Channel Linear Packing (`*_ILM.png` / `*_LightMap.png`, Linear / `TC_MASKS`)
+| Ch | Production Role | Hard Authoring Range & Rule |
+| :--- | :--- | :--- |
+| **R** | Specular Intensity / Step Mask | `0.0` matte skin/cloth -> `0.5` leather/satin -> `0.9–1.0` metal/gem (clean thresholds, no muddy gray) |
+| **G** | Permanent Shadow / AO Bias | `0.0` forced permanent shadow (collar/pleats), `0.5` neutral transition, `1.0` force-lit zone (kills ugly nose/neck shadows) |
+| **B** | Specular Power / Metal Ramp Switch | `< 0.2` soft cloth sheen, `0.4–0.7` hard anime spec dot, `> 0.85` switches to stylized **MatCap / Metallic Ramp** |
+| **A** | Ramp Row ID OR Inner-Line Mask | Quantize into `8–10` discrete bands (`0.05, 0.15..0.95` for Ramp LUT row: Skin, Silk, Dark Cloth, Gold, Leather) OR `1–2 px` hand-painted inner lines |
+
+### 1.2 Vertex Color 4-Channel Outline/Shading (`COLOR_0`) + Smooth-Normal Encoding
+| Ch | Role | Authoring Rule |
+| :--- | :--- | :--- |
+| **VC.R** | Vertex AO / Shadow Bias | `0.5` neutral; `< 0.5` advances shadow terminator (chin underside, armpits) |
+| **VC.G** | Outline Width Multiplier (`0–1`) | **`0.0`** nostrils/lips/inner lids/thin jewelry; `0.3–0.5` chin/fingers; `0.7–1.0` outer hair/cape silhouette |
+| **VC.B** | Outline Z-Offset / Depth Bias | Pushes backface hull back along view ray so mouth/eyes/layered ribbons never Z-fight forward |
+| **VC.A** | Rim / Material Mask | Masks screen-space rim (`0.0` suppresses neon rim inside ears/mouth/teeth) |
+| **UV2 / Tangent Smooth Normals** | Zero-Crack Inverted-Hull Extrusion | Hard shading/UV seams split vertices and tear gaps on raw backface extrusion! Bake **angle-weighted averaged normals** into **Tangent-Space `(T,B,N)` stored in `UV2` (`TEXCOORD_1`) or Vertex Color**, reconstruct in vertex shader, and distance/FOV-clamp width (`1.0–2.2 px` at 1080p from `0.5–15 m`) |
+
+### 1.3 SDF Face Shadow Map, Stencil Eyes, Depth Rim & Hair Angel Ring
+1. **SDF Face Shadow Map (`*_FaceSDF.png`, `16-bit` Linear, `512–1024 px`)**:
+   - Author `8–16` clean cel shadow masks across yaw `0 deg` (front lit) -> `180 deg` (backlit) in front face UV -> interpolate via 2D SDF into ONE `16-bit` linear threshold map (zero 8-bit stair-stepping!).
+   - Runtime: compare `SDF_val` vs `1.0 - (dot(L_xz, FaceForward_xz)*0.5 + 0.5)`; **flip `u = 1.0 - u`** when `dot(L_xz, FaceRight_xz) < 0` for symmetrical, triangle-free cheek/nose shadows.
+2. **Eyes-Over-Hair Stencil / Depth-Offset**: Disable front-bang shadow casting onto eyes (`cast_shadow = False` or custom bias); render brows + upper iris highlights via **Stencil / Render-Queue** blended `35–65%` alpha over overlapping bangs.
+3. **Screen-Space Depth-Buffer Rim Light**: Sample depth offset `+/- (1.5–3.0 px)` along view-space light XY (`depth_offset - depth_center > thresh`) for crisp uniform `2 px` anime edge rim independent of low-poly curvature.
+4. **Kajiya-Kay Hair Angel Ring & Multi-Ramp LUT**: Align hair card UVs vertically (`V` root->tip); evaluate dual tangent-shifted Kajiya-Kay bands (`shift1 = -0.15` crisp white primary, `shift2 = +0.20` tinted secondary) through a crisp ribbon mask. Drive shading via **Multi-Ramp LUT** (`256×16 px`, `sRGB`, `Clamp`, no mipmaps; Day top rows / Night bottom rows) injecting a `0.02–0.06` **warm saturated terminator** (peach/coral on skin) into cool lavender/indigo core shadow—NEVER multiply albedo by gray!
+
+---
+
+## 2. Western Painterly / Arcane Stylized & Blender 5.x GP3 (25%)
+1. **Painterly Brushstroke Surfaces (Arcane / Dishonored / Spider-Verse)**:
+   - Paint directional bristle strokes directly into tangent normal (`strength 0.25–0.45`) and roughness (`0.45–0.85` matte pigment vs `0.20–0.35` wet oil glint) following anatomical plane breaks—reject generic procedural noise.
+   - Restrict **Directional Kuwahara / Oil Filters** to background/midground or masked passes; never smear eyes or lips into watercolor mush.
+2. **Stepped Animation & Anti-Swimming Patterns**:
+   - Animate hero character rigs **`on 2s` (`12 fps` in 24 fps)** or selective **`on 3s`** holds while running **camera, cloth drift, and VFX `on 1s` (`24/60 fps`)**; add dedicated 3D smear/motion-trail meshes on fast arcs.
+   - Bind halftones, Ben-Day dots, paper grain, and cross-hatching to **Object-Space Triplanar or Rest-Pose UV** (distance-LOD scaled), NEVER static 2D screen UVs that cause "shower-door" swimming.
+3. **Blender 5.0–5.3 Grease Pencil 3.0 Hybrid 2D/3D**:
+   - Pair **GP3 + LineArt Modifier** (silhouette/crease/material strokes, `3D Location` depth order, camera-clamped width) with **Blender 5.0+ GP3 Native Motion Blur** (adjustable quality steps) for crisp 2D/3D action arcs.
+
+---
+
+## 3. 2D Concept, Game UI / MSDF, Live2D / Spine & Pixel Art (20%)
+1. **Universal 2D Composition & Color Gates**:
+   - **Value-First Thumbnail**: Desaturate WIP at **`150 px` width**; silhouette + **3-value grouping** (Light/Mid/Shadow) must read clearly before detailing.
+   - **60-30-10 & Temp Shift**: `60%` calm ambient, `30%` secondary mass, `10%` focal accent; oppose light/shadow hue temperatures, mix **Hard/Soft/Lost** edges, tint lineart dark-harmonized (sepia/indigo/burgundy) instead of harsh `#000000`.
+2. **2D Rigs (Spine / Live2D)**: Overpaint `+15–25%` joint overlaps (arms, hair locks, lids, iris/sclera, neck) and build radial/edge-following triangulation meshes before weight painting so bends never crack white seams.
+3. **UI / MSDF / Print & Pixel Art**:
+   - **UI / Icons**: Snap to integer pixel grid; verify `16/32/64 px` + `@2x/@3x`; use **MSDF** or SVG for scalable glyphs; protect **9-slice** corners; enforce **WCAG (`>= 4.5:1` text, `>= 3.0:1` controls)**.
+   - **Alpha & Print**: `sRGB` + clean **Straight vs Premultiplied Alpha** (zero dark/white fringe halos). Print: `300 DPI`, `3–5 mm` bleed, `CMYK` gamut check.
+   - **Pixel Art**: Strict uniform grid (**zero mixels**), clean curves (no jagged staircases), restrained dithering, hue-shifted ramps, selective outline shading (**sel-out**).

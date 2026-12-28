@@ -13,16 +13,16 @@
   - **三级按需验证阶梯**：L1 精准静检/单测（拒绝无意义镜像测试）+ L2 数学与 3D 管线不变量核验 + L3 重大视觉改动按需唤起浏览器核查。
   - **Helium 友好并行委派**：单文件与强耦合改动保持本地执行；独立跨模块检索与互不冲突的切片实现，明确鼓励委派给高速 Helium 级子代理并行提速。
 
-## 插件结构（v1.6.1 — 7 个正交核心 Skill）
+## 插件结构（v2.0.0 — 7 个正交模块化核心 Skill + 4 套零依赖预检/统计/V&V CLI）
 
-- `rules/AGENTS.md`：常驻极简工程内核（~1.9 KB），内置防死循环硬熔断、反指标造假、PowerShell 5.1 安全语法与 Neon↔Helium 协作纪律。
-- `skills/3d-graphics-rigor/SKILL.md` + `references/fabric-and-material-optics.md`：实时 3D 渲染代码、Three.js/WebGL/WebGPU、GLSL/WGSL Shader、布料物理、程序化光学、反塑料感 6 大材质/织物 BRDF 与 UE5 线性 Fuzz 换算协议。
-- `skills/aaa-3d-art-lookdev/SKILL.md`（v1.5）+ 4 份 0-token 按需工业手册（`modeling-and-lookdev.md`、`rigging-and-animation.md`、`lighting-camera-and-post.md`、`2d-and-stylized-art.md`）：完整覆盖 3D/2D 美术、拓扑与工艺倒角、UV/UDIM/Padding、2K PBR 烘焙、参考材质肉眼对标门禁（P2）、跨资产反惯性重置（P3）、灯光/镜头/OCIO/后期与实时性能、骨骼/动画/布料/Alembic 与 2D/二次元 NPR 渲染。
-- `skills/scientific-multiphysics/SKILL.md`：覆盖全尺度现实世界与人类前沿科学知识（力学/流体/断裂/电磁/热统/量子/相对论/化学材料/生命与复杂系统）的第一性原理仿真与 V&V 验证协议。
-- `skills/algo-architecture-lab/SKILL.md`：AI 自主算法与 ML 架构创新、计算几何/图算法优化、可控基准与消融实验、以及 C++/SIMD/GPU Compute 高性能剖析协议。
-- `skills/fullstack-software-forge/SKILL.md`：Web 全栈与桌面客户端（Qt/Electron/Tauri/WinUI/IPC）架构、数据库迁移安全、API 契约、安全防护与测试金字塔协议。
+- `rules/AGENTS.md`：常驻极简工程内核（`2.0 KB`，v2.0.0 零膨胀），内置防死循环硬熔断、反指标造假、PowerShell 5.1 安全语法与 Neon↔Helium 协作纪律。
+- `skills/3d-graphics-rigor/SKILL.md` + 2 份 0-token 手册（`fabric-and-material-optics.md`、`realtime-shaders-and-solvers.md`）：实时 3D 渲染代码、Three.js/WebGL/WebGPU、GLSL/WGSL/HLSL `fp16`/NaN 守卫、XPBD/Chaos 物理、反塑料感织物 BRDF 与 UE 5.5–5.8 Substrate / Legacy `MSM_CLOTH` 线性 Fuzz 换算协议。
+- `skills/aaa-3d-art-lookdev/SKILL.md`（v2.2 双层路由）+ **Tier A 核心生产 7 册**（`modeling-and-lookdev.md`、`character-groom-and-facial.md`、`rigging-and-animation.md`、`environment-vfx-and-scans.md`、`lighting-camera-and-post.md`、`2d-and-stylized-art.md`、`validation-gates-and-preflight.md`）+ **Tier B 万物专科图鉴 4 册**（`references/catalogs/`：食物/家具/ArchViz、载具/机械/珠宝、生物/地质/海洋气象、宇宙/黑洞/量子/宇宙之前）+ **零依赖双层预检 CLI** `scripts/visual_asset_preflight.py`（L0 纯标准库 + 自动 L1 `PIL+NumPy` 像素审计 + `character_manifest.json`/DDS/USD Groom/SHA-256 防卡帧 + `final_signoff_allowed: false` 防精度退化硬锁）。
+- `skills/scientific-multiphysics/SKILL.md` + 6 份双轴 0-token 手册（`continuum-fluids-solids-waves.md`、`fields-plasma-quantum-relativity.md`、`chemistry-materials-electrochem.md`、`biology-stochastic-complex-systems.md`、`multiphysics-coupling-inverse-uq.md`、`numerical-structure-vv-sciml.md`）+ **6 引擎零依赖 V&V CLI** `scripts/vv_audit.py`（MMS、无精确解三网格非均匀 Roache GCI、辛积分 vs 长期漂移线性回归、耗散热力学第二定律、化学计量/复厄米 Jacobi 量子 CPTP、Sokal $\tau_{\text{int}}$）。
+- `skills/algo-architecture-lab/SKILL.md`（内置 T1/T2/T3 算力分诊）+ 5 份 0-token 手册（`architecture-and-scaling.md`、`multimodal-diffusion-flow.md`、`training-and-rlvr-systems.md`、`hpc-kernels-and-inference.md`、`ablation-and-eval-rigor.md`）+ **科研级零依赖统计消融 CLI** `scripts/ablation_stats.py`（v2.0：兼容 v1、小样本精确置换 + Student-t CI + `LOW_POWER` 预警、Cliff's $\delta$/Hedges' $g$、多变体 Holm–Bonferroni / BH-FDR、原始与可行 Pareto 前沿）。
+- `skills/fullstack-software-forge/SKILL.md` + 5 份 0-token 手册（`01-polyglot-contracts-and-web.md`、`02-desktop-ipc-and-workstation.md`、`03-persistence-concurrency-ops.md`、`04-appsec-owasp2025-compliance.md`、`05-testing-observability-gates.md`：覆盖多语言契约/C++ FFI/五大桌面 IPC 与 Windows Job Object/三态存储/OWASP Top 10:2025）+ **极速零依赖 Node.js ESM 预检 CLI** `scripts/fullstack-preflight.mjs`（55 ms 级，覆盖密钥/脱敏/Electron & Tauri v2/CORS/SQLi/XSS/Python `shell=True`/反序列化/PII 日志/Fail-Open 空 catch/破坏性 SQL 迁移/Docker/Lockfile/C++ FFI/OpenAPI/UTF-8 BOM 与 `--self-test`）。
 - `skills/game-dev-forge/SKILL.md`：游戏核心框架（ECS/GAS/状态机/存档）、世界观与剧情任务图防软锁设计、玩法系统与数值平衡无头仿真协议。
-- `skills/deep-refactor-horizon/SKILL.md`：多文件重构、架构迁移、Orchestrator 交接规范与 Helium 并行子代理切片纪律协议。
+- `skills/deep-refactor-horizon/SKILL.md`：多文件重构、Strangler Fig/Expand-Backfill-Contract 绿色检查点、Orchestrator 交接规范与 Helium 并行子代理切片纪律协议。
 
 ---
 
