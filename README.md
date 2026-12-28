@@ -13,7 +13,7 @@
   - **三级按需验证阶梯**：L1 精准静检/单测（拒绝无意义镜像测试）+ L2 数学与 3D 管线不变量核验 + L3 重大视觉改动按需唤起浏览器核查。
   - **Helium 友好并行委派**：单文件与强耦合改动保持本地执行；独立跨模块检索与互不冲突的切片实现，明确鼓励委派给高速 Helium 级子代理并行提速。
 
-## 插件结构（v1.6.0 — 7 个正交核心 Skill）
+## 插件结构（v1.6.1 — 7 个正交核心 Skill）
 
 - `rules/AGENTS.md`：常驻极简工程内核（~1.9 KB），内置防死循环硬熔断、反指标造假、PowerShell 5.1 安全语法与 Neon↔Helium 协作纪律。
 - `skills/3d-graphics-rigor/SKILL.md` + `references/fabric-and-material-optics.md`：实时 3D 渲染代码、Three.js/WebGL/WebGPU、GLSL/WGSL Shader、布料物理、程序化光学、反塑料感 6 大材质/织物 BRDF 与 UE5 线性 Fuzz 换算协议。
