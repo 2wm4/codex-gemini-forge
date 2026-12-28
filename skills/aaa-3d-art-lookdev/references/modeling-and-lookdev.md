@@ -1,36 +1,57 @@
-# 3D Modeling, Topology, UV, PBR Baking & Lookdev Reference
+# 3D Modeling, Topology, UV, PBR Baking & Material Parity Reference
 
-Load this pack when executing Stages 0–4 or Stage 6 of `aaa-3d-art-lookdev`.
+Load this pack when executing Stages 0–4 of `aaa-3d-art-lookdev`. For calibrated physical BRDF tables (textiles/silk/sheer, skin/eyes/hair, glass, metals, UE 5.5 linear `FuzzColor`), also load `3d-graphics-rigor/references/fabric-and-material-optics.md`.
 
-## 1. Asset-Class Modeling Paradigm Router
+## 1. Asset-Class Modeling Paradigm & Craft Standards
 Choose the paradigm matching the asset class—never force dense algebraic point-clouds or destructive `DECIMATE COLLAPSE` onto hero assets:
 1. **Organic Curves, Footwear & Sculpted Props**: Build a sparse **Quad SubD Control Cage** (200–1,200 cage quads, contour-following loops, bevel/crease support, SubSurf Level 2–3) along smooth B-spline/Bezier cross-section ribs and guide rails. Keep physical parts cleanly articulated.
 2. **Hard-Surface, Architecture & Mechanical Props**: Use **Blender Geometry Nodes**, modular kitbashing, weighted normals/exact chamfers, or parametric B-Rep CAD with world-scale trim sheets.
-3. **Garments & Soft Fabrics**: Build **2D flat sewing pattern panels** with real darts, seam allowances, and elastic bands, then drape via **Blender Cloth Sewing Simulation**—never offset a body shell as clothing.
+3. **Garments & Soft Fabrics**: Build **2D flat sewing pattern panels** with real darts, seam allowances, and elastic/horsehair hem bands (`Hem_Horsehair` bending-stiffness vertex group for natural flared skirt waves—never stuff a rigid cone liner that flattens soft cloth into a plastic lampshade!), then drape via **Blender Cloth Sewing Simulation**.
 4. **Digital Humans & Characters**: Use a **schema-driven, character-agnostic compiler** with zero hardcoded character names, tints, or absolute world-Z heights.
+5. **Universal Studio Craft Laws (Anti-"Cheap CG" Rule)**:
+   - **Zero Razor `0.0 mm` Edges**: Every real manufactured or organic edge has a physical radius (`0.3–3 mm` bevel / weighted normal / chamfer) that catches natural rim light.
+   - **Real-World Scale & Ergonomics**: Lock real dimensions up front (human `1.65–1.80 m`, door `2.10 m`, desk `0.75 m`, shoe `23–25 cm`) before detailing.
+   - **Clean Grounding & Studio Floors**: Never flatten mesh feet by clamping local vertices to `z = 0` (causes degenerate collapsed rings); translate the whole mesh rigidly (`v.co.z -= min_z`). On circular/pole-tiled studio floor disks (`z < 0.02 m`), set `f.smooth = False` and `normal.z > 0` to eliminate black smooth-shading pole rings.
 
-## 2. Multi-Part Interlocking & Multi-View Silhouette Discipline (Stages 1–2)
-- **Interlocking Shell Overlap (Skirt Rule)**: Adjacent shells (e.g., heel counter over heel seat, cuffs, armor trims, inner linings over footbeds) must intentionally **telescope/overlap by `3–8 mm` with the inner part recessed behind the outer lip**. Never butt edges co-planarly where Catmull-Clark SubD shrinkage opens creases, gaps, or inner-wall bleed.
-- **No Unbounded Needle Slivers & Composite Curve/Boolean Hygiene**: When using `Solidify` on thin shells, taper thickness via a vertex group along tucked/lasted margins—or author explicit closed double-walled shells—so aspect ratios stay bounded (avoid `> 100:1` rim spikes). When joining `CurveArc(0->π)` with straight legs into an arch/U-profile, apply `GeometryNodeReverseCurve` on the arc for consistent winding (prevents bow-tie twist/degenerate slivers), and extend Boolean cutter boxes `+1.0 cm` past tangent cylinder diameters to eliminate coplanar flakes. When quantifying Weighted Normal planar deviation, filter strictly to flat polygons (`not p.use_smooth`) so smooth cylindrical vaults do not trigger false `90°` alerts.
-- **Mandatory Multi-View Blueprint Consumption**: Extract and actively consume **every** available blueprint axis (`side`, `front`/`rear`, `top`). Verify:
-  - Primary ortho silhouette: **Pixel IoU >= 0.90**, **Mean/P95 Contour Error <= 2.5%** of length (inspect Red/Green/Yellow diff via `read_file`).
-  - Secondary views (`rear`/`front`, `top`, `3/4`): verify planform fullness, tapers, negative-space cavities, and part junctions directly against references.
-- **Zebra Curvature Continuity**: Render `Texture Coordinate [Reflection] -> Wave/Sine` striping across `3/4`, `side`, `front`, and grazing angles; reject G1/G2 highlight kinks, flats, or pinches.
-- **Quad Topology Targets**: `0` N-gons, `0` non-manifold `>2`-face edges, `>= 99%` quads on hero SubD (`>= 90%` general), `<= 1%` valence `>= 6` poles (ideal `0%`).
+## 2. Geometry, Pattern-Sewing & Multi-View Silhouette Discipline (Stages 1–2)
+- **Interlocking Shell Overlap (Skirt Rule)**: Adjacent rigid/semi-rigid shells (heel counter over heel seat, cuffs, armor trims, linings over footbeds) must intentionally **telescope/overlap by `3–8 mm` with the inner part recessed behind the outer lip**.
+- **2D Cloth Pattern Integrity**:
+  - Verify front/back side-seam pairing strictly by world `X` coordinates (`assert abs(v_a.co.x - v_b.co.x) < 0.08`) to prevent crossed twisted seams; explicitly flip back-panel face winding and mirror `u = 1 - u` so normals point outward and UV areas are positive.
+  - **Bezier Convex-Hull Compensation**: Bernstein Bezier curves sit strictly inside their control polygon (middle control point of a 5-point quartic Bezier has max weight `3/8 = 0.375`). Compensate strap/arch control heights upward and assert measured `z_max` clearance (`+5–8 mm`) over shoulders/forms to prevent penetration.
+- **Composite Curve, Boolean & Weighted-Normal Hygiene**:
+  - When joining `CurveArc(0->π)` with straight legs into an arch/U-profile, apply `GeometryNodeReverseCurve` on the arc for consistent winding, and extend Boolean cutters `+1.0 cm` past tangent cylinder diameters to eliminate coplanar degenerate slivers.
+  - When quantifying Weighted Normal planar deviation, filter strictly to flat polygons (`not p.use_smooth`) so smooth cylindrical vaults do not trigger false `90°` alerts.
+- **Mandatory Multi-View Blueprint Consumption**: Extract and consume **every** available axis (`side`, `front`/`rear`, `top`):
+  - Primary ortho silhouette: **Pixel IoU >= 0.90**, **Mean/P95 Contour Error <= 2.5%** of length (inspect diff PNG via `read_file`).
+  - Secondary views (`rear`/`front`, `top`, `3/4`): verify planform fullness, tapers, negative-space cavities, and part junctions against references.
+- **Zebra Curvature Continuity & Quad Budgets**: Render Reflection Wave/Sine zebra across `3/4`, `side`, `front`, grazing angles (no G1/G2 kinks/pinches); target `0` N-gons, `0` `>2`-nm edges, `>= 99%` hero SubD quads (`>= 90%` general), `<= 1%` valence `>= 6` poles (ideal `0%`).
 
-## 3. Semantic Seams, Self-Healing UV & Cage/LP Split (Stage 3)
-- **Two Explicit Collections/Objects**:
-  - `Cage_Editable` collection: live non-destructive `Subsurf`/`Solidify`/`GeoNodes` parts preserved for artist iteration.
-  - `LP_Baked_Export` collection: single game-ready Static/Skeletal Mesh (`SubD 1` / true runtime poly budget, single `[0, 1]` UV atlas, single material slot unless engine requires material splits).
-- **Pre-Join UV Normalization**: Explicitly create/rename `mesh.uv_layers[0].name = "UVMap"` on every part BEFORE `join()` (prevents localized Blender UI `"UV贴图"` splits that zero-out UVs).
-- **Self-Healing Unwrap & Procedural GN UV Guard**: Place seams on real construction joints, unwrap with `ANGLE_BASED`/`CONFORMAL` (`no_flip=True`), pack with uniform texel density, and run a 2-pass guard checking triangle UV area (`if abs(area) < 1e-10`: mark face edges as seams and re-unwrap). For closed procedural cylinders/trims in Geometry Nodes, keep geometry closed (never split `CurveArc` just for UVs), unwrap `phi_v - phi_f ∈ [-0.5, 0.5]` in `CORNER` domain via `GeometryNodeFieldOnDomain(domain='FACE')` with `-phi_unwrapped` on outer RH walls, and flip tri-planar U axes on `+Y`/`-X`/`-Z` faces to achieve `0.0%` zero-area and `0.0%` flipped UVs. Enforce `0.0%` zero-area, `<= 0.1%` flipped, `aniso_stretch_p95 <= 1.50`.
+## 3. Semantic Seams, Texel Density, UDIM, Padding & Cage/LP Split (Stage 3)
+- **Two Explicit Collections**:
+  - `Cage_Editable`: live non-destructive `Subsurf`/`Solidify`/`GeoNodes` source meshes for artist iteration.
+  - `LP_Baked_Export`: single game-ready mesh (`SubD 1` / runtime budget, clean `[0, 1]` UV atlas or UDIM tiles `1001+` for hero characters/environments).
+- **Thin Cloth = Single-Layer Manifold + Two-Sided**: NEVER apply `Solidify` to thin fabrics/silk/organza—it creates `~47%` flipped inner UVs, `~6%` zero-area rim UVs, double Alembic size, and UE5 Z-fighting. Use a clean single-layer mesh with two-sided rendering (`Cycles` native / UE5 `two_sided = True`) -> **`0.0%` zero-area, `0.0%` flipped**.
+- **Pre-Join UV Normalization, Texel Density & Dilation Padding**:
+  - Rename `mesh.uv_layers[0].name = "UVMap"` on EVERY object BEFORE `join()` (prevents localized `"UV贴图"` zero-UV bugs).
+  - Match **Texel Density** consistently across neighboring parts (e.g., `10.24 px/cm` first-person/hero props, `5.12 px/cm` third-person/architecture) and enforce island margin/bleed dilation (`>= 16 px` at 2K, `>= 32 px` at 4K) so mipmaps never bleed background seams.
+  - Run a 2-pass self-healing unwrap guard (`if abs(area) < 1e-10`: mark face edges as seams and re-unwrap). For closed procedural GN cylinders, unwrap `phi_v - phi_f ∈ [-0.5, 0.5]` in `CORNER` domain via `GeometryNodeFieldOnDomain(domain='FACE')` (`-phi_unwrapped` on outer RH walls) and flip tri-planar U on `+Y`/`-X`/`-Z`. Enforce `0.0%` zero-area, `<= 0.1%` flipped, `aniso_stretch_p95 <= 1.50`.
 
-## 4. Thin-Shell Cycles PBR Baking & Lookdev (Stage 4 & Stage 6)
-- **Device Fallback Chain**: Select `CYCLES` GPU via `OPTIX -> CUDA/HIP -> CPU` cleanly; never hard-crash on non-NVIDIA hosts.
-- **Ray-Free Albedo/Roughness/Coat on Thin Shells**: Preserve semantic material slots on LP parts during `EMIT` baking and bake `BaseColor`, `Roughness`, and `Coat Weight` directly with `use_selected_to_active=False` -> **0 thin-wall bleed specks, 0 missed-ray black stripes**.
-- **Per-Part Isolated `Normal` & Interior-Safe `AO`**:
-  - Bake `16-bit` Tangent Normal (`>= 64 SPP`, denoised, saving both OpenGL `+Y` and DirectX `-Y` for UE5) per-part isolated with part-adaptive `cage_extrusion` (tighter on thin double-walled shells, wider on curved thick parts). Include dedicated 3D micro-detail bake meshes (stitching, piping, seams) when baking fine surface craft—never leave a detail helper function as an empty `-Y`-flip stub.
-  - Bake `16-bit` raytraced AO (`>= 128 SPP`, denoised) with non-target LP parts hidden (`hide_render=True`). For deep enclosed cavities (e.g., shoe interior lining/footbed), clamp or blend AO multiply strength (`<= 0.35–0.45`) or limit AO ray distance so recessed interiors stay natural rather than baking muddy black.
-- **Live MCP Scene Cleanup**: Record `orig_scene = bpy.context.window.scene` before creating an isolated working scene; export standalone `.blend` via `bpy.data.libraries.write(filepath, {work_scene}, compress=True)`, then switch back to `orig_scene` and remove temporary diagnostic/test scenes unless the user explicitly asked to keep them open.
-- **CM-Scale Cycles Radiometry (`10,000×` Trap)**: In `scale_length = 0.01` (`1 BU = 1 cm`) scenes, Cycles evaluates inverse-square falloff in raw BU (`280 BU` = `280 m`), dimming physical Area/Spot/Point watts by **`10,000×`**. Multiply Cycles physical wattage by `10,000` in cm scenes, and divide back by `10,000` when exporting physical Lumens to UE5.
-- **Cross-Engine OCIO, EV100 & Real-Time Parity (Stage 6)**: Share one JSON studio light rig + upright `6x4` Macbeth ColorChecker + `Left 18% Grey / Right Chrome` calibration stage across Blender Cycles and UE5 (neutral exposure, AgX/ACEScg discipline). With UE5 `ExtendDefaultLuminanceRange=True`, lock indoor studio exposure in physical **EV100 (`6.8–7.6`, NOT `1.0`)** and calibrate emissives in physical nits. Always verify **Real-Time 1080p TSR PIE** (`Slate.bAllowThrottling 0` & `t.MaxFPS 120` before capturing FPS) separately from offline Beauty MRQ.
+## 4. Cycles PBR Baking, Anti-Context Reset & Reference Material Parity Gate (Stage 4)
+- **Device Fallback & Ray-Free Thin-Shell Baking**:
+  - Select `CYCLES` GPU via `OPTIX -> CUDA/HIP -> CPU`.
+  - Bake `BaseColor`/`Roughness`/`Coat` ray-free via `EMIT` (`use_selected_to_active=False`) from preserved LP slots; isolate per-part `16-bit` Normal (`GL +Y`/`DX -Y`, `>= 64 SPP`, denoised, with real 3D stitching/seam detail meshes) and `16-bit` AO (`>= 128 SPP`, denoised; clamp/limit ray distance inside deep cavities so interiors stay natural).
+  - Read float32 `img.pixels` directly to write lossless PNGs (or strictly restore `view_transform = 'Standard'` after `'Raw'` Normal/AO bakes).
+- **Anti-Context-Contamination Reset Matrix (Mandatory When Switching Asset Families)**:
+  | Asset Family | Key Light Size | AgX Contrast | `Coat Weight` | Roughness Band |
+  | :--- | :--- | :--- | :--- | :--- |
+  | **Lacquer / Patent Leather / Car / Metal** | Narrow strip (`0.4–1.0 m`) | `Medium High` | `0.8–1.0` (dielectric) / `0.0` (metal) | `0.04–0.28` |
+  | **Silk / Velvet / Wool / Garments** | Giant softbox (`2.5–3.5 m`) | `Base` / `Medium Low` | **`0.0`** | **`0.42–0.85`** (+ high Microfiber Sheen) |
+  | **Human Skin / Organics** | Large soft key (`1.8–3.0 m`) + warm/cool fill | `Base` / `Medium Low` | `0.0` (dry) / `0.15` (sweat) | `0.32–0.48` (+ Random-Walk SSS) |
+  | **Glass / Gems / Liquids** | Crisp area + dark negative fill cards | `Base` / `Medium High` | `0.0` | `0.01–0.08` (IOR + Beer-Lambert tint) |
+  | **2D / Stylized / Anime NPR** | Directional cel key + flat ambient/rim | `Standard` / `AgX Base` | `0.0` | Stepped/stylized (see `2d-and-stylized-art.md`) |
+- **Reference Material Parity Gate (Mandatory 4-Point Visual Check Before Engine Export)**:
+  Even when `quad/UV/IoU` are 100% green, compare final beauty renders side-by-side with Stage 0 references via `read_file` and verify ALL 4:
+  1. **Highlight Width & Softness**: Do highlights match the real material (broad creamy silk glow vs sharp patent stripe)? Reject "black PVC/latex" glare on fabrics or waxy shine on skin.
+  2. **Shadow Depth & Microfiber Sheen**: Are dark areas rich with readable form and subtle grazing sheen (neither crushed `#000` black silhouettes nor washed-out gray from linear Fuzz overexposure)?
+  3. **Fold Frequency & Silhouette Tension**: Do drapes hang naturally under gravity with believable tension and zero rigid-cone flattening or garbage-bag pinching?
+  4. **Lighting Wrap & Nanite Compatibility**: Does light wrap harmoniously across the subject? When exporting to UE5, **disable Nanite (`nanite_settings.enabled = False`)** on any static mesh containing a `BLEND_TRANSLUCENT` material slot (organza, glass, hair cards).
