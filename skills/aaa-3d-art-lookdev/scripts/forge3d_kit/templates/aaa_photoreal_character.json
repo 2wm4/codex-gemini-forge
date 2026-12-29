@@ -1,0 +1,71 @@
+{
+  "schema_version": "3.1",
+  "template_id": "aaa_photoreal_character",
+  "track": "Track_B_Photoreal_PBR",
+  "profile": "P0_Hero_SubD_Char",
+  "description": "AAA Photoreal Digital Human: DAZ G9 / MetaHuman Base + 1.0m Physical Cloth Sewing + Groom + 16-bit Cycles Baking + EXR AOV + UE5 Substrate/Lumen Contract",
+  "nodes": [
+    {
+      "id": "s0_blueprint",
+      "stage": "0",
+      "capability": "CharacterBlueprint",
+      "provider": "character_blueprint",
+      "depends_on": [],
+      "params": {
+        "target_height_m": 1.765,
+        "layout": "auto"
+      }
+    },
+    {
+      "id": "g1_proportion_fit",
+      "stage": "1",
+      "capability": "TopologyWrap",
+      "provider": "topology_wrapper",
+      "depends_on": ["s0_blueprint"],
+      "gate": "G1",
+      "require_human_checkpoint": true,
+      "params": {
+        "base_mesh_id": "photoreal_g9_female",
+        "preserve_facial_morphs": true
+      }
+    },
+    {
+      "id": "s2_cloth_sewing",
+      "stage": "2",
+      "capability": "ClothSewingSim",
+      "provider": "cloth_sewing_sim",
+      "depends_on": ["g1_proportion_fit"],
+      "gate": "G2",
+      "params": {
+        "scale_length": 1.0,
+        "single_layer_thin_cloth": true
+      }
+    },
+    {
+      "id": "s3_cycles_pbr_bake",
+      "stage": "3",
+      "capability": "LookdevRenderer",
+      "provider": "blender53_cycles_pbr_aov",
+      "depends_on": ["s2_cloth_sewing", "s0_blueprint"],
+      "gate": "G3",
+      "params": {
+        "engine": "CYCLES",
+        "color_management": "AgX",
+        "bit16_normal_ao": true,
+        "multilayer_exr_aov": true
+      }
+    },
+    {
+      "id": "s4_ue5_substrate",
+      "stage": "4",
+      "capability": "UE5ContractExport",
+      "provider": "ue5_contract_export",
+      "depends_on": ["s3_cycles_pbr_bake"],
+      "params": {
+        "ue5_versions": ["5.5", "5.8"],
+        "substrate_ready": true,
+        "flip_normal_y_dx": true
+      }
+    }
+  ]
+}

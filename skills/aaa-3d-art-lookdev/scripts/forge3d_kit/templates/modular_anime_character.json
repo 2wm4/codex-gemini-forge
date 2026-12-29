@@ -1,0 +1,109 @@
+{
+  "schema_version": "3.1",
+  "template_id": "modular_anime_character",
+  "track": "Track_A_Anime_NPR",
+  "profile": "P3_Stylized_Anime_NPR",
+  "description": "Tripo-inspired Modular 2D Part Extraction + Mesh-to-Canonical Anime Wrapping + 4-Layer Curve Hair + Cloth Sewing + EEVEE Cel NPR + UE5 Contract",
+  "nodes": [
+    {
+      "id": "s0_blueprint",
+      "stage": "0",
+      "capability": "CharacterBlueprint",
+      "provider": "character_blueprint",
+      "depends_on": [],
+      "params": {
+        "target_height_m": 1.54,
+        "layout": "auto_4panel"
+      }
+    },
+    {
+      "id": "s05_part_extract",
+      "stage": "0.5",
+      "capability": "PartExtractor2D",
+      "provider": "antigravity_image_generator",
+      "depends_on": ["s0_blueprint"],
+      "params": {
+        "parts": ["bald_head_face", "isolated_hair", "isolated_upper_garment", "isolated_lower_boots"]
+      }
+    },
+    {
+      "id": "s1a_volume_anchor",
+      "stage": "1A",
+      "capability": "MeshGenerator3D",
+      "provider": "auto_vram_tier",
+      "depends_on": ["s0_blueprint", "s05_part_extract"],
+      "params": {
+        "generate_anchor": true,
+        "generate_head_guide": true
+      }
+    },
+    {
+      "id": "g1_proportion_wrap",
+      "stage": "1B",
+      "capability": "TopologyWrap",
+      "provider": "topology_wrapper",
+      "depends_on": ["s0_blueprint", "s05_part_extract", "s1a_volume_anchor"],
+      "gate": "G1",
+      "require_human_checkpoint": true,
+      "params": {
+        "base_mesh_id": "anime_girl_6head",
+        "preserve_facial_morphs": true,
+        "fit_pose": "a_pose"
+      }
+    },
+    {
+      "id": "s2_anime_hair",
+      "stage": "2",
+      "capability": "AnimeHairGroom",
+      "provider": "anime_hair_groom",
+      "depends_on": ["g1_proportion_wrap", "s05_part_extract"],
+      "gate": "G2",
+      "params": {
+        "layers": ["scalp_cap", "feathered_bangs", "staggered_s_wave_back", "twin_3strand_braids"],
+        "stagger_tiers": 3
+      }
+    },
+    {
+      "id": "s2_cloth_outfit",
+      "stage": "2",
+      "capability": "ClothSewingSim",
+      "provider": "cloth_sewing_sim",
+      "depends_on": ["g1_proportion_wrap", "s05_part_extract"],
+      "gate": "G2",
+      "params": {
+        "scale_length": 1.0,
+        "single_layer_thin_cloth": true,
+        "garments": ["bell_capelet", "bishop_sleeves", "knife_pleated_skirt", "thigh_high_socks", "chunky_boots"]
+      }
+    },
+    {
+      "id": "s3_delight_and_npr",
+      "stage": "3",
+      "capability": "LookdevRenderer",
+      "provider": "blender53_eevee_npr",
+      "depends_on": ["s2_anime_hair", "s2_cloth_outfit", "s0_blueprint", "s05_part_extract"],
+      "gate": "G3",
+      "params": {
+        "engine": "BLENDER_EEVEE",
+        "multi_ramp_lut": true,
+        "face_smooth_normal": true,
+        "eyes_over_hair_stencil": true,
+        "kajiya_kay_angel_ring": true,
+        "gp3_lineart_inner_creases": true,
+        "vc_g_inverted_hull": true
+      }
+    },
+    {
+      "id": "s4_ue5_contract",
+      "stage": "4",
+      "capability": "UE5ContractExport",
+      "provider": "ue5_contract_export",
+      "depends_on": ["s3_delight_and_npr"],
+      "params": {
+        "ue5_versions": ["5.5", "5.8"],
+        "pack_ilm_sdf_lut": true,
+        "encode_uv2_smooth_normals": true
+      }
+    }
+  ]
+}

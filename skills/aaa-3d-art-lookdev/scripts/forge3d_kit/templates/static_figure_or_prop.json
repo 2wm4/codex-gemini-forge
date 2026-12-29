@@ -1,0 +1,51 @@
+{
+  "schema_version": "3.1",
+  "template_id": "static_figure_or_prop",
+  "track": "Track_A_Anime_NPR",
+  "profile": "P0_Hero_SubD_Char",
+  "description": "Static Figure / Footwear / Prop: Multi-View Generation -> Image-to-3D Direct Master -> Part Split & Max ReForm/Quadriflow Retopo -> Dual-Layer Delighting -> Beauty & UE5 Export",
+  "nodes": [
+    {
+      "id": "s0_blueprint",
+      "stage": "0",
+      "capability": "CharacterBlueprint",
+      "provider": "character_blueprint",
+      "depends_on": [],
+      "params": {"layout": "auto"}
+    },
+    {
+      "id": "s1_mesh_gen",
+      "stage": "1",
+      "capability": "MeshGenerator3D",
+      "provider": "auto_vram_tier",
+      "depends_on": ["s0_blueprint"],
+      "params": {"mode": "direct_master"}
+    },
+    {
+      "id": "s2_retopo_uv",
+      "stage": "2",
+      "capability": "RetopoUVProvider",
+      "provider": "retopo_uv_bridge",
+      "depends_on": ["s1_mesh_gen"],
+      "gate": "G2",
+      "params": {"prefer_max_reform": true, "target_quads": 18000}
+    },
+    {
+      "id": "s3_delight_lookdev",
+      "stage": "3",
+      "capability": "LookdevRenderer",
+      "provider": "auto_track_renderer",
+      "depends_on": ["s2_retopo_uv", "s0_blueprint"],
+      "gate": "G3",
+      "params": {"delight_mode": "dual_layer"}
+    },
+    {
+      "id": "s4_ue5_export",
+      "stage": "4",
+      "capability": "UE5ContractExport",
+      "provider": "ue5_contract_export",
+      "depends_on": ["s3_delight_lookdev"],
+      "params": {"ue5_versions": ["5.5", "5.8"]}
+    }
+  ]
+}

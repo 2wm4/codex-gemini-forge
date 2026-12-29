@@ -29,7 +29,11 @@ Load before any export, milestone handoff, or visual sign-off. Understand the st
 | **Stage 4 Material Parity (`high`, L2)** | **BLOCK** (Photoreal 4-pt) | **BLOCK** (Delighting) | **WARN** (Overdraw) | **BLOCK** (Cel/Outline/SDF) | **EXEMPT** |
 | **Motion SHA-256 Anti-Stuck-Frame Gate** | **BLOCK** (if animated) | **EXEMPT** | **BLOCK** (VFX/WPO) | **BLOCK** (if animated) | **EXEMPT** |
 
-## 3. Tiered Visual QA, Circuit Breaker & Canonical JSON Schema
+## 3. Tiered Visual QA, G1/G2/G3 Telemetry, Circuit Breaker & Canonical JSON Schema
+- **v3.1 Quantitative Visual Gates (`scripts/forge3d_kit/visual_qa_gate.py`, empirically calibrated in `asset_registry.json`)**:
+  - **G1 (Golden Human Checkpoint)**: Multi-view foreground Silhouette IoU & Precision + Red/Cyan Diff Overlay + `head_ratio` error — **pause ONCE for user sign-off** on body/face base before running G2/G3.
+  - **G2 (Geometry & Drapery)**: Hair tip Z-stagger std (blocks flat `WWWW` icicles), Cloth normal curvature std (blocks stiff cardboard), `0.0%` zero-area UV self-heal, `DataTransfer` weights.
+  - **G3 (Lookdev Parity)**: Foreground CIE-Lab Palette Delta-E (blocks chalky washout), Cel bimodal luminance contrast (blocks ambient wash), interior eroded Canny crease/lineart parity vs reference (blocks missing inner lines), SHA-256 anti-stuck-frame check.
 - **Iterative Checks**: Pack `front/side/rear/3-4` or 4 animation phases into one `2×2` PNG and inspect at `MediaResolution: "medium"` (`"low"` for smoke checks).
 - **Mandatory Full-Frame `high` Gates**: Strictly reserve `"high"` for (A) **Stage 4 Reference Material Parity** and (B) **Stage 6 Final Hero & 2K Baked Map Sign-off**.
 - **Circuit Breaker**: After `>= 4` consecutive failed edits on one defect, STOP tweaking constants—report root cause and switch paradigm.
