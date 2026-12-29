@@ -3,7 +3,7 @@ name: 3d-graphics-rigor
 description: Engineering rigor for 3D rendering code, Three.js/WebGL/WebGPU, GLSL/WGSL shaders, procedural fabric optics, cloth/physics simulation, and UE5 engine algorithms. Load when implementing, debugging, or verifying 3D math, shaders, physics, or code-driven animations; use aaa-3d-art-lookdev for Blender/UE5 asset modeling, topology, UV, baking, and lookdev.
 ---
 
-# 3D Graphics, Shaders, Physics & Engine Rigor (v2.0)
+# 3D Graphics, Shaders, Physics & Engine Rigor (v2.1)
 
 Apply when writing, refactoring, or debugging 3D rendering, GLSL/WGSL/HLSL shaders, cloth/physics solvers, procedural geometry, or engine algorithms (Three.js, WebGL2/WebGPU, Blender Python, UE5 C++/HLSL).
 
@@ -28,3 +28,8 @@ Apply when writing, refactoring, or debugging 3D rendering, GLSL/WGSL/HLSL shade
 | :--- | :--- | :--- |
 | **Material, Fabric & Substrate Optics** | Anti-plastic bounds, 6-family textile BRDF, UE5 `MSM_CLOTH` linear `FuzzColor`, UE 5.5/5.6 Substrate slabs, OpenPBR/MaterialX, skin/eye/hair/glass/metal | [fabric-and-material-optics.md](./references/fabric-and-material-optics.md) |
 | **Shaders, TBN, WebGPU & Solvers** | Handedness/TBN matrix, GLSL/WGSL/HLSL `fp16`/NaN/energy traps, UE5 `SM6`/`SAMPLERTYPE_MASKS`, XPBD/Verlet/Chaos stability, L2 test contract | [realtime-shaders-and-solvers.md](./references/realtime-shaders-and-solvers.md) |
+| **Real-Time GPU Pipeline & ReSTIR** | Frame-graph aliasing, DX12 Work Graphs & Enhanced Barriers, Vulkan 1.4, WebGPU, Hi-Z/Meshlets/VisBuf, ReSTIR DI/GI/PT, Froxels, SVGF/NRD, OIT & 60 FPS budgets | [realtime-gpu-architecture.md](./references/realtime-gpu-architecture.md) |
+| **UE 5.5–5.8 Rendering Internals** | C++ RDG (`FRDGBuilder`/`FSceneViewExtensionBase`), VSM pool/WPO/`BoxCull` invalidation, Lumen/MegaLights coupling, TSR velocity/anti-shimmer, GPU profiling | [ue5-rendering-pipeline-internals.md](./references/ue5-rendering-pipeline-internals.md) |
+| **Offline Path Tracing & EXR AOV** | Cycles 5.x OpenPGL/Light Tree, LPE & AOV Beauty energy equations, OpenEXR 16f/32f/Cryptomatte/Deep EXR, premult linear comp, UE5 MRG | [offline-pathtracing-aov-compositing.md](./references/offline-pathtracing-aov-compositing.md) |
+
+> **Audit CLI**: `python scripts/render_pipeline_audit.py --mode realtime|offline|all [--exr <file>|--aov <json>|--profile <log|json>|--config <json>|--motion-vector <json>] [--self-test]`
