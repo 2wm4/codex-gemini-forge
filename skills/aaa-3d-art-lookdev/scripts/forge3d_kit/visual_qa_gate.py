@@ -1,13 +1,18 @@
 """
-Automated G1 / G2 / G3 Visual QA & Anti-Metric-Theater Telemetry Gate (v3.1).
-Runs in system Python (PIL + cv2 + numpy) to evaluate 3D renders against 2D concept art:
-  - G1: Foreground-aligned Silhouette Pixel IoU, Precision/Recall, Red/Cyan Diff Overlay PNG,
-        Normalized Proportion Ratio Errors (head_ratio, head_to_shoulder)
-  - G2: Hair Tip Z-Stagger Variance, Cloth Curvature Variance, Topology/UV health
-  - G3: Foreground CIE-Lab Palette Delta-E (catches chalky washout!), Cel Shadow Bimodal Luminance
-        Separation (catches flat unshaded ambient wash!), Interior Crease/Lineart Coverage Ratio
-        (Canny inside eroded foreground mask — catches missing inner lines!), SHA-256 Stuck-Frame Gate,
-        and Publication-Grade Comparison Contact Sheets!
+Automated G1 / G2 / G3 Visual QA & v5.0 Anti-Metric-Theater Gate.
+
+v5.0 Architectural Upgrades:
+  1. RETIRED `cv2.Canny` inner-line pass gating (v3.1 proved Canny rewarded noisy hair-bristle
+     artifacts with 90.7% while penalizing clean Mihoyo cel renders at 41.6%). Canny density is
+     now strictly non-gating advisory telemetry (`pass_gate: false`).
+  2. ADDED `evaluate_v5_anti_boxy_gate`: Hard Layer-1 geometry/provenance floor checking:
+       - Zero `fallback_2d_ortho_loft` / zero trig-wave cloth formulas (`1_provenance_and_no_trig_lofts`)
+       - Minimum authored garment/hair face floor (`>= 15,000` faces — rejects 6-288 face boxy placeholders)
+       - True 16-bit Face SDF + Real BVH LightMap + Multi-Row Ramp (`3_true_baked_lookdev_textures`)
+       - Zero World-Space Position.Z Hair Angel Ring hack (`4_no_world_z_hair_hack`)
+       - Multi-azimuth Face SDF SHA-256 frame hash distinctness (`5_face_sdf_dynamic_frame_hashes`)
+       - Welded Smooth-Normal `GN_AnimeOutline` (`6_gn_smooth_normal_outlines`)
+  3. ADDED Anatomical Band-Width Error Telemetry on top of aligned Silhouette Diff Overlays.
 """
 from __future__ import annotations
 
@@ -39,13 +44,14 @@ def _align_binary_masks(ref_mask: np.ndarray, rnd_mask: np.ndarray, canvas_h: in
         cw = max(canvas_h, nw + 32)
         out = np.zeros((canvas_h, cw), dtype=np.uint8)
         x0 = (cw - nw) // 2
-        y0 = canvas_h - 16 - nh  # bottom-grounded alignment!
+        y0 = canvas_h - 16 - nh  # bottom-grounded alignment
         out[y0 : y0 + nh, x0 : x0 + nw] = resized
         return out
 
     a = norm_crop(ref_mask)
     b = norm_crop(rnd_mask)
     mw = max(a.shape[1], b.shape[1])
+
     def pad_w(img):
         if img.shape[1] == mw:
             return img
@@ -65,7 +71,6 @@ def compute_silhouette_iou_and_diff(
     ref_rgb = load_rgb(ref_img_path)
     rnd_im = Image.open(render_img_path).convert("RGBA")
     rnd_rgba = np.asarray(rnd_im, dtype=np.uint8)
-    # Use alpha channel ONLY if background is genuinely transparent (min alpha < 10), else color-segment!
     if int(rnd_rgba[:, :, 3].min()) < 10:
         rnd_mask = rnd_rgba[:, :, 3] > 20
     else:
@@ -79,6 +84,21 @@ def compute_silhouette_iou_and_diff(
     prec = inter / float(max(1, int(b.sum())))
     rec = inter / float(max(1, int(a.sum())))
 
+    # Compute anatomical height-band width errors (head, shoulder, waist, skirt hem, knee)
+    ys_a = np.nonzero(a)[0]
+    band_errors: Dict[str, float] = {}
+    if len(ys_a) > 20:
+        y_top, y_bot = int(ys_a.min()), int(ys_a.max())
+        h_span = max(1, y_bot - y_top)
+        for bname, ratio in [("head_88", 0.88), ("shoulder_74", 0.74), ("waist_57", 0.57), ("skirt_hem_40", 0.40), ("knee_24", 0.24)]:
+            yr = max(0, min(a.shape[0] - 1, int(round(y_bot - ratio * h_span))))
+            xa = np.nonzero(a[yr])[0]
+            xb = np.nonzero(b[yr])[0]
+            if len(xa) > 0 and len(xb) > 0:
+                wa = float(xa.max() - xa.min())
+                wb = float(xb.max() - xb.min())
+                band_errors[bname] = round((wb - wa) / max(1.0, wa) * 100.0, 1)
+
     if out_diff_path is not None:
         h, w = a.shape
         diff = np.full((h, w, 3), 24, dtype=np.uint8)
@@ -91,6 +111,8 @@ def compute_silhouette_iou_and_diff(
         "iou": round(iou, 4),
         "precision": round(prec, 4),
         "recall": round(rec, 4),
+        "band_width_error_pct": band_errors,
+        "advisory_only_note": "Binary silhouette IoU alone NEVER passes G1/G3 without Clay-First VLM inspection & v5 anti-boxy audit.",
         "diff_png": str(Path(out_diff_path).resolve()) if out_diff_path else "",
     }
 
@@ -100,13 +122,10 @@ def evaluate_g3_lookdev_telemetry(
     render_img_path: str | Path,
 ) -> Dict[str, Any]:
     """
-    Compute G3 anti-washout / anti-flat-shading / anti-missing-lineart metrics on foreground pixels:
-      1. palette_delta_e_lab: Mean CIE-Lab distance between quantile-sorted foreground color distributions
-         (catches washed-out gray/white chalkiness!).
-      2. cel_shadow_contrast: Inter-quartile & bimodal luminance spread (P85 - P20 normalized to [0..1])
-         inside foreground (catches flat unshaded ambient wash!).
-      3. inner_line_ratio: Fraction of interior foreground pixels (eroded 5px away from outer boundary!)
-         carrying crisp dark crease/lineart edges via Canny + dark-ridge filter (catches missing inner lines!).
+    Compute G3 anti-washout / anti-flat-shading metrics on foreground pixels:
+      1. palette_delta_e_lab: Mean CIE-Lab quantile distance (catches chalky washout).
+      2. cel_shadow_contrast: Luminance spread (P85 - P20) inside foreground (catches flat wash).
+      3. Canny inner-line pass gating is RETIRED in v5.0 (emitted strictly as non-gating advisory).
     """
     ref_rgb = load_rgb(ref_img_path)
     rnd_rgb = load_rgb(render_img_path)
@@ -117,24 +136,15 @@ def evaluate_g3_lookdev_telemetry(
         lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
         fg_lab = lab[mask]
         if len(fg_lab) < 100:
-            return {"q_lab": np.zeros((9, 3)), "contrast": 0.0, "inner_line": 0.0}
-        # 9-quantile distribution across L, a, b channels (robust to slight pose shifts)
+            return {"q_lab": np.zeros((9, 3)), "contrast": 0.0}
         qs = np.linspace(10, 90, 9)
         q_lab = np.column_stack([np.percentile(fg_lab[:, c], qs) for c in range(3)])
-        # Luminance contrast (P85 - P20) / 255
         l_vals = fg_lab[:, 0] / 255.0
         contrast = float(np.percentile(l_vals, 85) - np.percentile(l_vals, 20))
-        # Interior crease/lineart coverage (erode mask 6px so ONLY inner creases count, NOT outer silhouette!)
-        k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))
-        inner_mask = cv2.erode(mask.astype(np.uint8) * 255, k) > 0
-        gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
-        edges = cv2.Canny(gray, 45, 130) > 0
-        inner_line = float(np.logical_and(edges, inner_mask).sum()) / float(max(1, int(inner_mask.sum())))
-        return {"q_lab": q_lab, "contrast": contrast, "inner_line": inner_line}
+        return {"q_lab": q_lab, "contrast": contrast}
 
     s_ref = fg_stats(ref_rgb, ref_m)
     s_rnd = fg_stats(rnd_rgb, rnd_m)
-    # OpenCV Lab scaling: L in [0..255] -> [0..100], a/b shifted by 128
     dq = s_rnd["q_lab"] - s_ref["q_lab"]
     dq[:, 0] *= (100.0 / 255.0)
     delta_e = float(np.mean(np.linalg.norm(dq, axis=1)))
@@ -143,9 +153,81 @@ def evaluate_g3_lookdev_telemetry(
         "palette_delta_e_lab": round(delta_e, 2),
         "ref_cel_contrast": round(s_ref["contrast"], 4),
         "render_cel_contrast": round(s_rnd["contrast"], 4),
-        "ref_inner_line_ratio": round(s_ref["inner_line"], 4),
-        "render_inner_line_ratio": round(s_rnd["inner_line"], 4),
-        "inner_line_parity_pct": round(100.0 * s_rnd["inner_line"] / max(1e-4, s_ref["inner_line"]), 1),
+        "canny_gate_retired": True,
+        "canny_note": "cv2.Canny inner-line pass gate retired in v5.0 (Metric Theater); use Clay-First VLM + 6-invariant audit.",
+    }
+
+
+def evaluate_v5_anti_boxy_gate(
+    audit_report_path: str | Path,
+    min_authored_faces: int = 15000,
+) -> Dict[str, Any]:
+    """
+    Authoritative v5.0 Layer-1 Anti-Boxy & Anti-Formula-Regression Gate.
+    Validates `audit_report.json` emitted by `artist_hands.audit.audit_scene_and_code()`.
+    """
+    p = Path(audit_report_path)
+    if not p.is_file():
+        return {"passed": False, "error": f"Missing v5 audit report: {p}"}
+    data = json.loads(p.read_text(encoding="utf-8"))
+    invs = data.get("invariants", {})
+    inv1 = invs.get("1_provenance_and_no_trig_lofts", {})
+    faces = int(inv1.get("total_authored_faces", 0))
+    forbidden = inv1.get("forbidden_hits", [])
+    untagged = inv1.get("untagged_meshes", [])
+
+    checks = {
+        "all_6_invariants_passed": bool(data.get("all_passed", False)),
+        "face_floor_met": faces >= min_authored_faces,
+        "zero_forbidden_trig_lofts": len(forbidden) == 0,
+        "zero_untagged_meshes": len(untagged) == 0,
+        "no_world_z_hair_hack": bool(invs.get("4_no_world_z_hair_hack", {}).get("passed", False)),
+        "dynamic_face_sdf_hashes": bool(invs.get("5_face_sdf_dynamic_frame_hashes", {}).get("passed", False)),
+    }
+    return {
+        "schema_version": "5.0-fusion",
+        "passed": all(checks.values()),
+        "total_authored_faces": faces,
+        "checks": checks,
+    }
+
+
+def evaluate_v6_l3_diffeo_gate(
+    metrics_json_path: str | Path,
+    min_iou: float = 0.65,
+    max_lap_roughness: float = 0.15,
+) -> Dict[str, Any]:
+    """
+    v6.0 Universal Neuro-Symbolic L3 Gate:
+    Verifies zero discrete triangle flips, zero NaN/Inf, strictly positive diffeomorphic Jacobian
+    (min_det_J > 0), surface fairness, and silhouette alignment across arbitrary 3D topologies.
+    """
+    data = json.loads(Path(metrics_json_path).read_text(encoding="utf-8"))
+    # Support direct solver metrics dict or nested case summary
+    m = data.get("face_l3_metrics", data)
+    flips = int(m.get("flipped_faces", 999))
+    nans = int(m.get("nan_count", 999))
+    min_det = float(m.get("min_det_J", -1.0))
+    lap_r = float(m.get("lap_roughness_ratio", 10.0))
+    iou = float(m.get("final_iou_mean", 0.0))
+    checks = {
+        "zero_flipped_faces": flips == 0,
+        "zero_nan_inf": nans == 0,
+        "positive_diffeo_jacobian": min_det > 0.0,
+        "surface_fairness_ok": lap_r <= max_lap_roughness,
+        "silhouette_iou_met": iou >= min_iou,
+    }
+    return {
+        "schema_version": "6.0-universal-l3",
+        "passed": all(checks.values()),
+        "metrics": {
+            "final_iou_mean": iou,
+            "flipped_faces": flips,
+            "min_det_J": min_det,
+            "lap_roughness_ratio": lap_r,
+            "nan_count": nans,
+        },
+        "checks": checks,
     }
 
 
@@ -156,7 +238,7 @@ def compose_comparison_strip(
     cell_h: int = 640,
     cols: int = 4,
 ) -> str:
-    """Compose clean labeled contact sheet / comparison grid (for G1 overlay & 6-Way Evolution Poster)."""
+    """Compose clean labeled contact sheet / comparison grid (for G1 overlay & Evolution Posters)."""
     n = len(panel_pairs)
     rows = max(1, (n + cols - 1) // cols)
     hdr_h = 30
@@ -206,10 +288,18 @@ def sha256_stuck_frame_check(frame_paths: List[str | Path]) -> Dict[str, Any]:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ref", required=True)
-    ap.add_argument("--render", required=True)
+    ap.add_argument("--ref", default=None)
+    ap.add_argument("--render", default=None)
     ap.add_argument("--diff-out", default=None)
+    ap.add_argument("--v5-audit", default=None, help="Path to artist_hands audit_report.json")
+    ap.add_argument("--v6-l3-audit", default=None, help="Path to universal L3 metrics JSON")
     args = ap.parse_args()
-    g1 = compute_silhouette_iou_and_diff(args.ref, args.render, args.diff_out)
-    g3 = evaluate_g3_lookdev_telemetry(args.ref, args.render)
-    print(json.dumps({"G1_silhouette": g1, "G3_lookdev": g3}, indent=2))
+    out: Dict[str, Any] = {}
+    if args.ref and args.render:
+        out["G1_silhouette"] = compute_silhouette_iou_and_diff(args.ref, args.render, args.diff_out)
+        out["G3_lookdev"] = evaluate_g3_lookdev_telemetry(args.ref, args.render)
+    if args.v5_audit:
+        out["v5_anti_boxy_gate"] = evaluate_v5_anti_boxy_gate(args.v5_audit)
+    if args.v6_l3_audit:
+        out["v6_universal_l3_gate"] = evaluate_v6_l3_diffeo_gate(args.v6_l3_audit)
+    print(json.dumps(out, indent=2))
