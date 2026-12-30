@@ -11,6 +11,7 @@ Automatically splits pure-white-background 3-view orthographic turnaround sheets
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 from typing import Dict, List, Tuple
@@ -219,16 +220,28 @@ def prepare_concept_sheet(
     return meta
 
 
+def _main() -> None:
+    ap = argparse.ArgumentParser(
+        description="Split a 3-view white-background turnaround sheet into canonical 512x512 RGB/mask crops and 128x128 SDF targets."
+    )
+    ap.add_argument("--sheet", required=True, help="Path to 3-view turnaround image (Front / Side / Back left-to-right)")
+    ap.add_argument("--out-dir", required=True, help="Output root directory")
+    ap.add_argument("--name", required=True, help="Asset subfolder name under --out-dir")
+    ap.add_argument("--white-thresh", type=int, default=240, help="White background cutoff threshold (0-255, default: 240)")
+    ap.add_argument(
+        "--side-facing-right",
+        action="store_true",
+        help="Flip Side view horizontally when the reference side profile faces right",
+    )
+    args = ap.parse_args()
+    prepare_concept_sheet(
+        args.sheet,
+        args.out_dir,
+        args.name,
+        white_thresh=args.white_thresh,
+        side_facing_right=args.side_facing_right,
+    )
+
+
 if __name__ == "__main__":
-    art_dir = Path(r"C:\Users\AG_Worker5.DESKTOP-VFVE34N.000\.gemini\antigravity\brain\00c6fb80-e4e3-4d6b-bf5f-9f5b225f1701")
-    out_root = Path(r"e:\BlenderProject\universal_3d_forge_l3\ood_concepts")
-    # Aether-GT side view faces LEFT (nose on left, tail on right -> matches Blender +X->-X View 1!)
-    prepare_concept_sheet(
-        art_dir / "aether_gt_orthographic_3view_1798620565550.jpg",
-        out_root, "aether_gt", white_thresh=240, side_facing_right=False,
-    )
-    # Jade-Vulpis side view faces RIGHT (nose on right, tail on left -> flip horizontally to match Blender View 1!)
-    prepare_concept_sheet(
-        art_dir / "jade_vulpis_orthographic_turnaround_1798620559500.jpg",
-        out_root, "jade_vulpis", white_thresh=240, side_facing_right=True,
-    )
+    _main()
