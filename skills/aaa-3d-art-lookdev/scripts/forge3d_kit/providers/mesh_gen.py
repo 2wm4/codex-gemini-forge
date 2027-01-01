@@ -75,14 +75,37 @@ def detect_available_tier(registry: Dict[str, Any], mcp_available: Optional[List
 
 
 def _detect_3dsmax_reform() -> Optional[str]:
-    candidates = [
-        os.environ.get("FORGE3D_3DSMAX_BATCH", ""),
-        r"D:\projectSoftware\3DMax\3ds Max 2025\3dsmaxbatch.exe",
-        r"C:\Program Files\Autodesk\3ds Max 2025\3dsmaxbatch.exe",
-    ]
-    for c in candidates:
-        if c and Path(c).is_file():
-            return c
+    env_bin = os.environ.get("FORGE3D_3DSMAX_BATCH", "").strip()
+    if env_bin and Path(env_bin).is_file():
+        return env_bin
+    for k, v in os.environ.items():
+        if k.upper().startswith("ADSK_3DSMAX_") and v:
+            cand = Path(v) / "3dsmaxbatch.exe"
+            if cand.is_file():
+                return str(cand)
+    if os.name == "nt":
+        try:
+            import winreg
+            for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+                for sub in (r"SOFTWARE\Autodesk\3dsMax", r"SOFTWARE\WOW6432Node\Autodesk\3dsMax"):
+                    try:
+                        with winreg.OpenKey(hive, sub) as root_k:
+                            i = 0
+                            while True:
+                                try:
+                                    ver = winreg.EnumKey(root_k, i)
+                                    i += 1
+                                    with winreg.OpenKey(root_k, ver) as vk:
+                                        install_dir, _ = winreg.QueryValueEx(vk, "Installdir")
+                                        cand = Path(install_dir) / "3dsmaxbatch.exe"
+                                        if cand.is_file():
+                                            return str(cand)
+                                except OSError:
+                                    break
+                    except OSError:
+                        continue
+        except Exception:
+            pass
     return shutil.which("3dsmaxbatch.exe")
 
 

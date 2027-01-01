@@ -17,17 +17,31 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-DEFAULT_CUDA_PY_CANDIDATES: List[str] = [
-    os.environ.get("FORGE3D_CUDA_PYTHON", ""),
-    r"D:\projectSoftware\AiComfyUI\ComfyUI\python\python.exe",
-    r"D:\projectSoftware\miniconda3\envs\comfyui\python.exe",
-]
+def _candidate_cuda_pythons() -> List[str]:
+    cands: List[str] = []
+    for env_key in ("FORGE3D_CUDA_PYTHON",):
+        v = os.environ.get(env_key, "").strip()
+        if v:
+            cands.append(v)
+    comfy_root = os.environ.get("COMFYUI_ROOT", "").strip()
+    if comfy_root:
+        for rel in ("python/python.exe", "../python_embeded/python.exe", "venv/Scripts/python.exe", "venv/bin/python"):
+            cands.append(str(Path(comfy_root) / rel))
+    conda_prefix = os.environ.get("CONDA_PREFIX", "").strip()
+    if conda_prefix:
+        for rel in ("python.exe", "bin/python"):
+            cands.append(str(Path(conda_prefix) / rel))
+    return cands
 
-DEFAULT_CKPT_DIRS: List[str] = [
-    os.environ.get("FORGE3D_L3_CKPT_DIR", ""),
-    r"e:\BlenderProject\universal_3d_forge_l3\checkpoints",
-    str(Path(__file__).resolve().parent / "checkpoints"),
-]
+
+def _candidate_ckpt_dirs() -> List[str]:
+    cands: List[str] = []
+    env_dir = os.environ.get("FORGE3D_L3_CKPT_DIR", "").strip()
+    if env_dir:
+        cands.append(env_dir)
+    cands.append(str(Path(__file__).resolve().parent / "checkpoints"))
+    cands.append(str(Path.cwd() / "checkpoints"))
+    return cands
 
 
 def detect_l3_runtime(force_no_torch: bool = False) -> Dict[str, Any]:
@@ -37,14 +51,14 @@ def detect_l3_runtime(force_no_torch: bool = False) -> Dict[str, Any]:
     in_proc_torch = (not force_no_torch) and (importlib.util.find_spec("torch") is not None)
     cuda_py: Optional[str] = None
     if not force_no_torch:
-        for cand in DEFAULT_CUDA_PY_CANDIDATES:
+        for cand in _candidate_cuda_pythons():
             if cand and Path(cand).is_file():
                 cuda_py = cand
                 break
 
     cereb_ckpt: Optional[str] = None
     critic_ckpt: Optional[str] = None
-    for d in DEFAULT_CKPT_DIRS:
+    for d in _candidate_ckpt_dirs():
         if not d:
             continue
         p = Path(d)

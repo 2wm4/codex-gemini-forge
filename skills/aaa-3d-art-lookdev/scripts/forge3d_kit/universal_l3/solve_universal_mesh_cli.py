@@ -87,7 +87,7 @@ def _compute_back_iou(pts_canon: torch.Tensor, back_mask: torch.Tensor) -> float
 
 
 def main() -> None:
-    default_ckpt = os.environ.get("FORGE3D_L3_CKPT_DIR", r"e:\BlenderProject\universal_3d_forge_l3\checkpoints")
+    default_ckpt = os.environ.get("FORGE3D_L3_CKPT_DIR", str(Path(__file__).resolve().parent / "checkpoints"))
     ap = argparse.ArgumentParser()
     ap.add_argument("--in-npz", required=True)
     ap.add_argument("--out-npz", required=True)
