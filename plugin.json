@@ -1,8 +1,8 @@
 {
   "name": "codex-gemini-forge",
   "displayName": "Codex-Gemini Engineering Forge",
-  "version": "3.0.0",
-  "description": "High-agency engineering core for Gemini Neon/Carbon & Helium/Hydrogen: 7 orthogonal modular skills + Universal Neuro-Symbolic 3D Engine (v6.0: human-brain artist_hands + topology-agnostic universal_l3 diffeomorphic cerebellum/critic/RLVR Gym with 3-tier graceful fallback) + zero-dependency verification CLIs across AAA 3D/2D/NPR, shaders, multiphysics V&V, AI/ML/RLVR, full-stack/desktop IPC, game dev, and long-horizon refactors.",
+  "version": "3.1.0",
+  "description": "High-agency engineering core for Gemini Neon/Carbon & Helium/Hydrogen: 7 orthogonal modular skills + AAA 3D Forge v7.0 Phase A (Track B Mid-Poly Hard-Surface + Single-Gamma 4K Parity + Blind Art Director 4x ROI Gate + artist_hands + universal_l3 with 4-view back-guard) + zero-dependency verification CLIs.",
   "author": {
     "name": "2wm4",
     "url": "https://github.com/2wm4"

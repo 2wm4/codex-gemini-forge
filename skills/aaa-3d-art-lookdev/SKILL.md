@@ -3,39 +3,41 @@ name: aaa-3d-art-lookdev
 description: Full-scale AAA 3D & 2D/NPR visual protocol: modeling, topology, UV/UDIM, 16-bit baking, lookdev, Groom/facial/cloth, rigging/animation, lighting/ACES 2.0/AgX, ArchViz/vehicles/nature/cosmos, UE 5.5-5.8 (Substrate/MegaLights+Legacy), Blender 5.x MCP, USD/MaterialX & 5-profile gates. Code -> 3d-graphics-rigor; APIs -> doc-sniffer.
 ---
 
-# AAA 3D & 2D Visual Production Protocol (v6.0 — Universal Neuro-Symbolic & 5-Lane Fusion)
+# AAA 3D & 2D Visual Production Protocol (v7.0 Phase A — Mid-Poly Hard-Surface, Parity & Blind Art Director)
 
 ## 0. Archetype Profile Gate & Track Isolation (Pick ONE)
-- `P0_Hero_SubD_Char` (**Track B — Photoreal PBR**): DAZ G9/MetaHuman, Groom/cloth, creatures, vehicles/gems, food/props (`CYCLES` AgX/ACES 2.0 + EXR AOV -> UE 5.5-5.8 Substrate/Lumen).
+- `P0_Hero_SubD_Char` (**Track B — Photoreal PBR / Hard-Surface Mecha**): DAZ G9/MetaHuman, Groom/cloth, creatures, vehicles/gems, food/props, humanoid robots (`CYCLES` AgX/ACES 2.0 + EXR AOV -> UE 5.5-5.8 Substrate/Lumen).
 - `P1_Nanite_Env_Scan`: Arch/ArchViz, Trim/Decal, scans, terrain/oceans, planets (tris OK; delight/LWC/HLOD).
 - `P2_Foliage_Translucent_VFX`: Foliage, cards, glass, Niagara, clouds/nebulae/quantum (Nanite OFF translucent).
-- `P3_Stylized_Anime_NPR` (**Track A — Anime Cel NPR**): Canonical 5.5-6.5h Bare Anime Base + Smart Hybrid Hair (`canonical` + `curve_groom`) + `artist_hands` (Mask-Extract / Blender Cloth `LINEAR` / Geodesic Sculpt) + `BLENDER_EEVEE` 16-bit FaceSDF / Real BVH 4-Ch LightMap / Multi-Row Ramp / `GN_AnimeOutline` -> UE 5.5-5.8 Cel Contract. **NEVER cross-contaminate Track A with photoreal G9 or PBR ambient wash.**
+- `P3_Stylized_Anime_NPR` (**Track A — Anime Cel NPR**): Canonical 5.5-6.5h Bare Anime Base (direct low/mid-poly + custom vertex normals + UV paint, NO ZBrush high-to-low bake!) + Smart Hybrid Hair (`canonical` + `curve_groom`) + `artist_hands` + `BLENDER_EEVEE` 16-bit FaceSDF / Real BVH 4-Ch LightMap / Multi-Row Ramp / `GN_AnimeOutline` -> UE 5.5-5.8 Cel Contract. **NEVER cross-contaminate Track A with photoreal G9 or PBR ambient wash.**
 - `P4_Greybox_Draft`: Blockouts/fixes (affected stage + P0). Refs: user -> `doc-sniffer`/`search_web` -> orthos.
 
-## 1. Universal P0 Red Lines, L3 Neuro-Symbolic Motor Cortex & 5-Lane Action-Space
-1. **Universal L3 Neuro-Symbolic Layer (`forge3d_kit/universal_l3/`, Topology-Agnostic `[-0.80, +0.80]^3`)**:
-   - **Cerebrum + Trained Neural Cerebellum + Critic**: Pair VLM art direction with `Uni3DCerebellumNet` (tri-plane pixel-aligned $5^3$ cubic B-Spline SVF + $S=6$ RK2, provably $\det D\Phi > 0$) + `Uni3DCriticNet` Best-of-$N$ with **Monotone Trust-Region Anchor** (Candidate 0 = unmodified zero-shot neural prediction -> non-destructive Shape Key injection across characters, Class-A vehicles, architecture, creatures, and props).
-   - **3-Tier Auto-Fallback (`detect_l3_runtime()`)**: `Tier1_neural_hybrid_cuda` -> `Tier2_pure_cuda_diffeo` -> `Tier3_v5_blender_fallback` (zero crash when PyTorch/CUDA is absent).
-   - **Augmented Eyes + RLVR Flywheel**: Always verify hero likeness/curves with **1:1 Canonical PureRef 50% Overlay** + `4x` ROI closeups (`concept_sheet_prep.py`); record counterfactual/human `Ctrl+Z` branches via `blender_artist_gym.py` into `RLVR/Dr.GRPO` JSONL + `Episodic3DMemory`.
-2. **5-Lane Action-Space Law (Zero Trig-Loft Clothes, Fail-Closed Lane 2)**:
-   - **Lane 1 (Canonical Base)**: Vetted VRoid/DAZ/MetaHuman bare bases + Smart Hybrid Hair (`canonical` + `curve_groom` braids/hairpins).
-   - **Lane 2 (Complex Freeform Organics/Carvings — Fail-Closed)**: Pluggable Cloud Tripo/Meshy OR isolated 8 GB open-source single-view (`TripoSG`/standalone `hy3dgen`) + local 3ds Max ReForm. **`fallback_2d_ortho_loft` & ComfyUI `Hunyuan3D-2mv-turbo` (shell-split) are PERMANENTLY BLOCKED.**
-   - **Lane 3 (Human-Brain `artist_hands` Garments & Sculpting)**: NEVER hand-code garment vertex math (`sin(k*ang)` / `build_grid_mesh`) or world-space `Z` literals. Use `forge3d_kit/artist_hands/`: `LandmarkDB` (24 BVH anchors) -> `mask_extract_garment` (`bisect_plane` first!) & `sew_and_drape_garment` (`bending_model='LINEAR'` for sharp Z-pleats) -> Geodesic 3D Sculpt & native `LATTICE` FFD.
-   - **Lane 4 (Parametric CAD/GeoNodes)**: ONLY for ArchViz, mechanical hard-surface, and structural props.
-   - **Lane 5 (Lookdev/Rigging/UE5)**: Bake A-Pose as true `Armature` Rest Pose (`armature_apply`, preserving Face shape keys) BEFORE `DataTransfer` weights! Use real 16-bit JFA `Face_SDF`, real BVH 4-Ch `LightMap`, 8-Row `Ramp`, Head-Local Angel Ring (ZERO world `Position.Z`), and welded smooth-normal `GN_AnimeOutline`.
-3. **Clay-First Truth Serum & Anti-Metric-Theater Gate**: Pass **Stage 1–3 ZBrush Clay + 1:1 PureRef 50% Overlay** BEFORE cel/PBR shaders. **`cv2.Canny` inner-line gating is RETIRED.** Enforce 6 v5 invariants (`visual_qa_gate.py --v5-audit`) AND universal L3 diffeomorphic gate (`--v6-l3-audit`: `flipped_faces == 0`, `nan_count == 0`, `min_det_J > 0`).
-4. **MCP/UE5, Unit-Scale, Color & Circuit Breaker**: No `read_factory_settings()` in live MCP; save via `libraries.write(...,compress=True)`. Cloth/Cycles/USD in **`1.0 m`** (`scale_length=1.0`); UE5 cm on FBX export (`apply_unit_scale=True`). Data maps = Linear (`TC_MASKS`); Hero Normal/Disp/SDF/AO = `16-bit`/EXR. Iterate `2x2` (`medium`/`low`); `high` strictly for Parity & Final Sign-off. `>=4` failed edits -> STOP & switch paradigm.
+## 1. Universal P0 Red Lines, Track-Routed Modeling & Anti-Metric-Theater Gates
+1. **Track-Routed Geometry Paradigm (ZERO "High-Poly Everything" or Superellipse Balloons)**:
+   - **Hard-Surface Mecha / Robotics / Industrial (`hard_surface_kit.py`)**: **BAN global `SubSurf Lv2` over superellipse tubes** (melts armor into plastic dolls). Build **explicit 3D stepped mid-poly armor plates + `WeightedNormal` + `ShaderNodeBevel`/local `AO` + clean multi-tier PBR Material IDs** (NEVER smear raw 2D concept RGB pixels onto approximate mid-poly armor — causes bleed triangles). Use `32`-seg rotary joints, `mirror_mesh_clean()` (suffix-safe + continuous UV weld), and `assert_rig_weights_clean()` (`vgroups <= bones`).
+   - **Garments & Class-A Curves**: Garments require **true oversized 2D bias-cut patterns** (+35–50% excess fabric for real gravity cowl drapes/fluffy bows) via `artist_hands` (`LandmarkDB` + Cloth `LINEAR`, ZERO trig-loft vertex math); footwear/vehicles use sparse quad SubD cages (`uv_smooth='PRESERVE_CORNERS'` on closed beveled SubD; `'NONE'` on open flat cloth).
+   - **Canonical Organic / Complex Parts**: Lane 1 vetted bare bases; Lane 2 fail-closed local 8 GB open-source part-level gen (`PartCrafter`/`TripoSG`) + 3ds Max ReForm (`fallback_2d_ortho_loft` & ComfyUI `Hunyuan3D-2mv-turbo` PERMANENTLY BLOCKED).
+2. **Universal L3 Neuro-Symbolic Layer (`forge3d_kit/universal_l3/`)**:
+   - **Stage-1 Macro Proportion Wrapper Only (63 ms)**: `Uni3DCerebellumNet` ($5^3$ cubic B-Spline SVF + $S=6$ RK2, $\det D\Phi > 0$) + `Uni3DCriticNet` Best-of-$N$ (Candidate 0 anchor + 4th-view Back regression guard + `prepare_128_target_from_masks()`). 3-Tier auto-fallback (`Tier1 -> Tier2 -> Tier3`). Do NOT expect $5^3$ low-freq FFD to sculpt high-freq bevels/panel cutouts.
+3. **Single-Gamma 4K Bake Parity & Studio Optical LookDev**:
+   - Disable `scene.cycles.use_denoising` during `>=4K` GPU baking (`configure_gpu_bake_safe()` prevents 8 GB VRAM stalls). Encode BaseColor with `linear_to_srgb_u8()` ONCE and enforce **`compute_cage_vs_baked_parity()` (`MAE <= 0.02`, `p95 <= 0.08`)** so baked LP never ships grey-blue/washed-out.
+   - Photoreal white studio renders MUST split `Light Path -> Is Camera Ray` (pure `#FFFFFF` camera BG + dark negative-fill reflection cards); silk uses soft `Sheen` + warp-aligned `Anisotropic` (never glossy PVC latex highlights).
+4. **Stage 4 Information-Isolated Blind Art Director Gate (Anti-Metric-Theater)**:
+   - Pass **Clay + 1:1 PureRef 50% Overlay + `4×` Ref-vs-Render ROI Crop Sheet (`compose_4x_roi_audit_sheet()`)**. **`cv2.Canny` inner-line gating is RETIRED.**
+   - Before final sign-off on Hero P0/P3 assets, invoke **1 fresh code-blind Adversarial Art Director subagent** (ZERO code / ZERO IoU exposure; reads ONLY `macro` + `4×` ROI + `3/4 hero/pose` sheets at `high`) — require **`>= 80%` visual likeness & `0 P0` defects** (`visual_qa_gate.py --v5-audit` / `--v6-l3-audit`).
+5. **MCP/UE5, Unit-Scale, Module Cap & Circuit Breaker**:
+   - No `read_factory_settings()` in live MCP; save via `libraries.write(...,compress=True)`. Blender `1.0 m` (`scale_length=1.0`); UE5 cm on FBX (`apply_unit_scale=True`). `me.materials.clear()` resets `material_index` (preserve indices!). Split complex scripts to `<=300` lines/module; iterate `2x2` (`medium`, draft `<=90s`); `high` strictly for Parity & Final Sign-off. `>=4` failed edits -> STOP & escalate.
 
 ## 2. Two-Tier Reference Router (0-Token Until Loaded)
 
 ### Tier A: Core Pipeline
-- [Model/UV/Bake](references/modeling-and-lookdev.md): 5-Lane Fusion, Stage 0.5, SubD/sewing, Max ReForm/Blender UV, 16-bit bake
+- [Model/UV/Bake](references/modeling-and-lookdev.md): Track-routed mid-poly/SubD/sewing, Max ReForm/SLIM UV, single-gamma 16-bit/4K bake
 - [Groom/Facial](references/character-groom-and-facial.md): Groom 6-attr/Cards, 5-zone skin, 4-part eye, FACS, Mutable
 - [Rig/Cloth/Abc](references/rigging-and-animation.md): `SKEL_UE5_F`/heels, Rest-Pose `armature_apply`, Cloth `LINEAR`, AnimNext
 - [Env/VFX/Scans](references/environment-vfx-and-scans.md): Trim/RVT/HLOD, UE 5.7-5.8 Nanite Foliage, Niagara, 3DGS
-- [Light/Color/QA](references/lighting-camera-and-post.md): Substrate<->`MSM_*`, MegaLights, EV100, ACES 2.0/AgX
-- [2D/Anime/NPR](references/2d-and-stylized-art.md): Track A v6.0 Neuro-Symbolic + `artist_hands` (LandmarkDB, Cloth `LINEAR`, FaceSDF, `GN_AnimeOutline`)
-- [5-Profile Gates](references/validation-gates-and-preflight.md): 5-profile matrix, G1/G2/G3 telemetry, v5 + v6 L3 automated gates
+- [Light/Color/QA](references/lighting-camera-and-post.md): `Light Path` studio negative-fill, Substrate<->`MSM_*`, MegaLights, ACES 2.0/AgX
+- [2D/Anime/NPR](references/2d-and-stylized-art.md): Track A Direct Low/Mid-Poly + Custom Vertex Normals + `artist_hands` + FaceSDF + `GN_AnimeOutline`
+- [5-Profile Gates](references/validation-gates-and-preflight.md): 5-profile matrix, Cage-vs-Baked parity, Blind Art Director 4x ROI, v5/v6/v7 gates
 
 ### Tier B: Specialty Catalogs (ONLY For That Subject)
 - [Food/ArchViz](references/catalogs/props-food-furniture-archviz.md): Food SSS/glaze, grain, ArchViz, meniscus
@@ -43,5 +45,5 @@ description: Full-scale AAA 3D & 2D/NPR visual protocol: modeling, topology, UV/
 - [Creatures/Earth](references/catalogs/creatures-nature-earth.md): Dual fur, feathers, erosion/lava, oceans/clouds
 - [Cosmos/Quantum](references/catalogs/cosmos-quantum-primordial.md): LWC, planets/nebulae/BH, quantum/pre-cosmic
 
-> **CLI**: `python scripts/visual_asset_preflight.py --profile <P0..P4> --target <path>` (`--tier`, `--self-test`); **Kit**: `scripts/forge3d_kit/` (`universal_l3/{diffeo_field,ortho_raster_cuda,models_cerebellum_critic,cuda_polish_solver,blender_artist_gym,concept_sheet_prep,solve_universal_mesh_cli}.py`, `artist_hands/`, `providers/mesh_gen.py`, `visual_qa_gate.py`, `dag_runner.py`, `asset_registry.py`, `ue5_contract_export.py`).
+> **CLI**: `python scripts/visual_asset_preflight.py --profile <P0..P4> --target <path>`; **Kit**: `scripts/forge3d_kit/` (`hard_surface_kit.py`, `universal_l3/`, `artist_hands/`, `providers/`, `visual_qa_gate.py`, `dag_runner.py`, `asset_registry.py`, `ue5_contract_export.py`).
 > **Delegates**: Shaders/XPBD, DX12/Vulkan/WebGPU/UE5 RDG-VSM-TSR Profiling -> `3d-graphics-rigor`; Blender 4-5.3/Max/DAZ/UE 5.5-5.8 APIs -> `doc-sniffer`.
