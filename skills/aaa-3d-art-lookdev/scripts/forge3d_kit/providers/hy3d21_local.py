@@ -18,9 +18,7 @@ import sys
 import time
 
 import numpy as np
-from PIL import Image
-import torch
-import trimesh
+from typing import Any
 
 
 def resolve_comfy_root(cli_root: str) -> Path:
@@ -39,8 +37,10 @@ def prepare_square_white_bg(
     size: int = 1024,
     margin: float = 0.07,
     bg_thresh: float = 12.0,
-) -> torch.Tensor:
+) -> Any:
     """Border flood-fill foreground extraction + pure white square framing."""
+    from PIL import Image
+    import torch
     im = Image.open(img_path).convert("RGB")
     arr = np.asarray(im, dtype=np.float32)
     h, w, _ = arr.shape
@@ -102,6 +102,8 @@ def prepare_square_white_bg(
 
 
 def run_hy3d21(args: argparse.Namespace) -> dict:
+    import torch
+    import trimesh
     t0 = time.time()
     comfy_root = resolve_comfy_root(args.comfy_root)
     if str(comfy_root) not in sys.path:
