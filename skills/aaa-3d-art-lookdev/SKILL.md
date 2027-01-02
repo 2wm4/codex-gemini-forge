@@ -3,7 +3,7 @@ name: aaa-3d-art-lookdev
 description: Full-scale AAA 3D & 2D/NPR visual protocol: modeling, topology, UV/UDIM, 16-bit baking, lookdev, Groom/facial/cloth, rigging/animation, lighting/ACES 2.0/AgX, ArchViz/vehicles/nature/cosmos, UE 5.5-5.8 (Substrate/MegaLights+Legacy), Blender 5.x MCP, USD/MaterialX & 5-profile gates. Code -> 3d-graphics-rigor; APIs -> doc-sniffer.
 ---
 
-# AAA 3D & 2D Visual Production Protocol (v7.5 Phase A+B — Local 8GB Open-Source 3D + AAA Production Pipeline)
+# AAA 3D & 2D Visual Production Protocol (v7.6 — Phase A+B + Fused Blender 5.3 Headless Tool Harness)
 
 ## 0. Archetype Profile Gate & Track Isolation (Pick ONE)
 - `P0_Hero_SubD_Char` (**Track B — Photoreal PBR / Hard-Surface Mecha**): DAZ G9/MetaHuman, Groom/cloth, creatures, vehicles/gems, food/props, humanoid robots (`CYCLES` AgX/ACES 2.0 + EXR AOV -> UE 5.5-5.8 Substrate/Lumen).
@@ -38,6 +38,7 @@ description: Full-scale AAA 3D & 2D/NPR visual protocol: modeling, topology, UV/
 - [Light/Color/QA](references/lighting-camera-and-post.md): `Light Path` studio negative-fill, Substrate<->`MSM_*`, MegaLights, ACES 2.0/AgX
 - [2D/Anime/NPR](references/2d-and-stylized-art.md): Track A Direct Low/Mid-Poly + Custom Vertex Normals + `artist_hands` + FaceSDF + `GN_AnimeOutline`
 - [5-Profile Gates](references/validation-gates-and-preflight.md): 5-profile matrix, Cage-vs-Baked parity, Blind Art Director 4x ROI, v5/v6/v7 gates
+- [Blender 5.x API](references/blender-5x-api-changes.md): Blender 5.2 LTS / 5.3.1 verified API breaking changes & workarounds
 
 ### Tier B: Specialty Catalogs (ONLY For That Subject)
 - [Food/ArchViz](references/catalogs/props-food-furniture-archviz.md): Food SSS/glaze, grain, ArchViz, meniscus
@@ -45,5 +46,5 @@ description: Full-scale AAA 3D & 2D/NPR visual protocol: modeling, topology, UV/
 - [Creatures/Earth](references/catalogs/creatures-nature-earth.md): Dual fur, feathers, erosion/lava, oceans/clouds
 - [Cosmos/Quantum](references/catalogs/cosmos-quantum-primordial.md): LWC, planets/nebulae/BH, quantum/pre-cosmic
 
-> **CLI**: `python scripts/visual_asset_preflight.py --profile <P0..P4> --target <path>`; **Kit**: `scripts/forge3d_kit/` (`hard_surface_kit.py`, `universal_l3/`, `artist_hands/`, `providers/`, `visual_qa_gate.py`, `dag_runner.py`, `asset_registry.py`, `ue5_contract_export.py`).
+> **CLI**: `python scripts/visual_asset_preflight.py --profile <P0..P4> --target <path>`; **Fused Blender 5.3 Runner**: `python scripts/forge3d_kit/blender_tools/run_in_blender.py --list` (`toon_setup` smooth outline normals, `groom` hair cards/atlas, `garment` multi-frame poke-through QA, `shapekeys` ARKit audit, `check_export` per-frame vertex parity, `qa_check`, `texel_density`, `uv_pack`, `splat` native 5.3 3DGS, `gn_builder` JSON->GeoNodes, `scene_mood`/`surface_weather`/`precipitation`/`lightning`); **Kit**: `scripts/forge3d_kit/` (`hard_surface_kit.py`, `universal_l3/`, `artist_hands/`, `providers/`, `blender_tools/`, `visual_qa_gate.py`, `dag_runner.py`, `asset_registry.py`, `ue5_contract_export.py`).
 > **Delegates**: Shaders/XPBD, DX12/Vulkan/WebGPU/UE5 RDG-VSM-TSR Profiling -> `3d-graphics-rigor`; Blender 4-5.3/Max/DAZ/UE 5.5-5.8 APIs -> `doc-sniffer`.
